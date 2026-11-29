@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Pin the exact audited development commit, never follow the moving branch at startup.
-CHARTS_COMMIT="18dcb17ca70301e1aada906c5ff1520e5187a974"
+CHARTS_COMMIT="985f2173427f36ff4948cadbc88db3279a88ec19"
 REPO_URL="https://github.com/parentjustin45-collab/Cryptojuju-charts.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$ROOT/vendor/cryptojuju-charts"
@@ -114,3 +114,6 @@ node --test "$TARGET/backtest/agents/render/older-pepe-anchor-recovery.test.mjs"
 
 node --check "$TARGET/backtest/agents/render/older-pepe-gap-probe.mjs"
 node --test "$TARGET/backtest/agents/render/older-pepe-gap-probe.test.mjs"
+
+node --check "$TARGET/backtest/agents/render/level6-foreman-sequence.mjs"
+node --test "$TARGET/backtest/agents/render/level6-foreman-sequence.test.mjs"
