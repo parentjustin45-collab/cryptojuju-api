@@ -6,6 +6,9 @@
 import {startCombinedServer,createIntegratedApp} from './vendor/cryptojuju-charts/backtest/agents/render/integrated-api.mjs';
 import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
+import {forceInactive} from './segmented-pilot-inactive.mjs';
+import {runReadOnlyPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-segmented-preflight.mjs';
+console.log('CJ_SEGMENTED_PILOT_INTERLOCK '+JSON.stringify(forceInactive(process.env,process.versions.node)));
 import {probeDatabase} from './vendor/cryptojuju-charts/backtest/agents/render/db-readiness.mjs';
 
 // Render PostgreSQL disk independently confirmed at 10 GB on 2026-11-27.
@@ -29,6 +32,16 @@ await startCombinedServer({createApp:async()=>{
   // Reopening requires an explicit environment flag and a redeploy.
   if(process.env.CJ_LEGACY_IMPORT_ENABLED==='1')
     registerLegacyImport(combined.app,express);
+  // One read-only preflight per instance before the existing supervisor starts.
+  // No public route and no mission activation; preserve normal agent startup on failure.
+  const originalStart=combined.startAgents;
+  combined.startAgents=async()=>{
+    try{
+      const result=await runReadOnlyPreflight();
+      console.log('CJ_SEGMENT_PREFLIGHT '+JSON.stringify(result));
+    }catch{console.error('CJ_SEGMENT_PREFLIGHT '+JSON.stringify({status:'PREFLIGHT_BLOCKED',code:'STARTUP_PREFLIGHT_FAILED'}));}
+    return originalStart();
+  };
   return combined;
 }});
 if(process.env.CJ_AGENT_DB_PREFLIGHT==='1'){
