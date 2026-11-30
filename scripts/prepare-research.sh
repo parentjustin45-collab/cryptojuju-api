@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Pin the exact audited development commit, never follow the moving branch at startup.
-CHARTS_COMMIT="2ccfecfee99cd1b71148436dd71fb72d483dc5da"
+CHARTS_COMMIT="4dc1ba9a0743e5288ba06bc465fab5d1347c9495"
 REPO_URL="https://github.com/parentjustin45-collab/Cryptojuju-charts.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$ROOT/vendor/cryptojuju-charts"
@@ -155,3 +155,8 @@ node --test "$TARGET/backtest/agents/render/level6-foreman-recurring.test.mjs"
 node "$TARGET/backtest/agents/render/historical-segmented-preflight.mjs" --check-imports
 node --check "$TARGET/backtest/agents/render/supervisor.mjs"
 node --test "$TARGET/backtest/agents/render/historical-segmented-preflight.test.mjs"
+
+# V2 pilot and both archive modules must load/syntax-check without a live DB.
+node --check "$TARGET/backtest/agents/render/historical-segmented-state-archive.mjs"
+node --check "$TARGET/backtest/agents/render/historical-segmented-state-stream-archive.mjs"
+node --test "$TARGET/backtest/agents/render/historical-segmented-missions.test.mjs" "$TARGET/backtest/agents/render/historical-state-diagnostics.test.mjs"
