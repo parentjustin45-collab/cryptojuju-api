@@ -16,4 +16,4 @@ jobs:
       - run: npm install --no-audit --no-fund && npm run prepare:research
       - run: node --check server-render-ai.mjs
 
-      - run: node --test segmented-pilot-inactive.test.mjs btc-closure-eth-preflight.test.mjs
+      - run: node --test segmented-pilot-inactive.test.mjs btc-closure-eth-preflight.test.mjs eth-daily-approval.test.mjs
