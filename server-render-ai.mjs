@@ -25,6 +25,8 @@ process.env.CJ_OLDER_HISTORY_ENABLED=process.env.CJ_OLDER_HISTORY_ENABLED??'1';
 process.env.CJ_AUTONOMOUS_EXPERIMENTS_ENABLED=process.env.CJ_AUTONOMOUS_EXPERIMENTS_ENABLED??'1';
 // Approved independent Binance public archive ingestion; no orders.
 process.env.CJ_BINANCE_ARCHIVES_ENABLED=process.env.CJ_BINANCE_ARCHIVES_ENABLED??'1';
+// Approved 2026-12-01: separate five-token archive protocol, bounded existing idle slots.
+process.env.CJ_BINANCE_EXPANSION_ENABLED=process.env.CJ_BINANCE_EXPANSION_ENABLED??'1';
 // Approved bounded evidence-driven follow-up research, no paid model or promotion.
 process.env.CJ_ADAPTIVE_RESEARCH_ENABLED=process.env.CJ_ADAPTIVE_RESEARCH_ENABLED??'1';
 // Level 4 remains off by default; explicit deployment flags gate paid evidence-only pilot.
