@@ -8,7 +8,7 @@ import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
 import {forceInactive,stageApprovedSequence} from './segmented-pilot-inactive.mjs';
 import {runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
-import {verifyCompletedLongPilot,FOUR_HOUR_PROOF} from './vendor/cryptojuju-charts/backtest/agents/render/historical-segmented-missions.mjs';
+import {closeBtcAndPrepareEth} from './btc-closure-eth-preflight.mjs';
 console.log('CJ_SEGMENTED_PILOT_INTERLOCK '+JSON.stringify(forceInactive(process.env,process.versions.node)));
 import {probeDatabase} from './vendor/cryptojuju-charts/backtest/agents/render/db-readiness.mjs';
 
@@ -39,10 +39,9 @@ await startCombinedServer({createApp:async()=>{
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
-      const result=await runExpansionPreflight({exchange:'BITUNIX',symbol:'BTCUSDT',timeframe:'4h',segmentIndex:0,prepare:db=>verifyCompletedLongPilot(db,FOUR_HOUR_PROOF)});
-      console.log('CJ_COMPLETED_4H_READBACK '+JSON.stringify(result));
-      console.log('CJ_BTC_SEQUENCE_STAGING '+JSON.stringify(stageApprovedSequence(process.env,result)));
-    }catch{console.error('CJ_COMPLETED_4H_READBACK '+JSON.stringify({status:'PREFLIGHT_BLOCKED',code:'STARTUP_PREFLIGHT_FAILED'}));}
+      const result=await runExpansionPreflight({exchange:'BITUNIX',symbol:'ETHUSDT',timeframe:'1d',segmentIndex:0,prepare:closeBtcAndPrepareEth});
+      console.log('CJ_BTC_CLOSURE_ETH_PREFLIGHT '+JSON.stringify(result));
+    }catch{console.error('CJ_BTC_CLOSURE_ETH_PREFLIGHT {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     return originalStart();
   };
   return combined;
