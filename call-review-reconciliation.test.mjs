@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,randomUUID} from 'node:crypto';
+import {readFile} from 'node:fs/promises';
+import pg from 'pg';
+import {validateReview,INDICATORS} from './call-review-contract.mjs';
+import {reconcileReview} from './call-review-reconciliation.mjs';
+const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const build='273babf30d1fc4b8e5b04871eeb90f78ccc2403a4c36fb1c60d407bd7e3d165c';
+const t=1760000400,now=(t+3600)*1000,original={time:t,open:100,high:102,low:99,close:101,volume:10};
+const desired={...original,time:t-900};
+test('invalid UUID rejected before database access',async()=>{await assert.rejects(reconcileReview(null,'x'),/INVALID_REVIEW_ID/);});
+test('real PostgreSQL: exact evidence, missing, mismatch, tamper, version, receipt, two candles, read-only',async()=>{
+ const url=process.env.CJ_TEST_POSTGRES_URL;assert.ok(url,'CI fixture URL required');
+ const pool=new pg.Pool({connectionString:url,max:1});
+ try{
+  await pool.query(await readFile(new URL('./call-review-schema.sql',import.meta.url),'utf8'));
+  await pool.query(`CREATE TABLE cj_historical_candles(symbol text,timeframe text,open_ms bigint,open_price double precision,high_price double precision,low_price double precision,close_price double precision,volume double precision,candle_sha256 char(64),original_source_sha256 char(64),PRIMARY KEY(symbol,timeframe,open_ms));
+  CREATE TABLE cj_historical_source_receipts(source_key text PRIMARY KEY,symbol text,timeframe text,start_ms bigint,end_ms bigint,raw_sha256 char(64),status text)`);
+  const src='a'.repeat(64),fp=b=>hash(['BTCUSDT','15m',b.time*1000,b.open,b.high,b.low,b.close,b.volume]);
+  const add=async b=>pool.query('INSERT INTO cj_historical_candles VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)',['BTCUSDT','15m',b.time*1000,b.open,b.high,b.low,b.close,b.volume,fp(b),src]);
+  const record=async(extra={},digest)=>{const r=validateReview({protocol:'CJ_CALL_REVIEW_V1',id:randomUUID(),buildSha256:build,exchange:'BITUNIX',symbol:'BTCUSDT',timeframe:'15m',indicator:'vector',indicatorVersion:INDICATORS.vector,direction:'LONG',rating:'excellent',original,desired:null,createdAt:now,comment:'private fixture',...extra},now);await pool.query('INSERT INTO cj_human_call_reviews(id,actor_id,payload,payload_sha256) VALUES($1,$2,$3,$4)',[r.id,'fixture',r,digest??hash(r)]);return r.id;};
+  const id=await record(),run=x=>reconcileReview(pool,x,{now});
+  assert.equal((await run(randomUUID())).status,'REVIEW_NOT_FOUND');
+  assert.equal((await run(id)).matches[0].status,'AWAITING_CANONICAL_CANDLE');
+  await add(original);
+  assert.equal((await run(id)).matches[0].status,'AWAITING_SOURCE_RECEIPT');
+  await pool.query("INSERT INTO cj_historical_source_receipts VALUES('fixture','BTCUSDT','15m',$1,$2,$3,'VERIFIED_TWO_READS')",[desired.time*1000,(t+900)*1000,src]);
+  const good=await run(id);
+  assert.equal(good.status,'CANDLES_MATCHED_SIGNAL_REPLAY_REQUIRED');
+  assert.equal(good.trainingEligible,false);assert.equal(good.signalVerified,false);assert.equal(good.paidCalls,0);
+  assert.ok(!JSON.stringify(good).includes('private fixture'));
+  assert.deepEqual(await run(id),good);
+  assert.equal((await run(await record({original:{...original,volume:11}}))).matches[0].status,'OHLCV_MISMATCH');
+  assert.equal((await run(await record({},'0'.repeat(64)))).status,'REVIEW_HASH_OR_CONTRACT_MISMATCH');
+  assert.equal((await run(await record({buildSha256:'b'.repeat(64)}))).status,'BUILD_NOT_ADMITTED');
+  const late=await record({rating:'late',desired});
+  assert.equal((await run(late)).matches[1].status,'AWAITING_CANONICAL_CANDLE');
+  await add(desired);assert.equal((await run(late)).status,'CANDLES_MATCHED_SIGNAL_REPLAY_REQUIRED');
+  await pool.query("UPDATE cj_historical_candles SET candle_sha256=$1 WHERE open_ms=$2",['0'.repeat(64),t*1000]);
+  assert.equal((await run(id)).matches[0].status,'CANONICAL_HASH_MISMATCH');
+  assert.equal((await pool.query('SELECT count(*)::int n FROM cj_human_call_reviews WHERE status<>$1',['PENDING_REVIEW'])).rows[0].n,0);
+ }finally{await pool.end();}
+});
