@@ -6,8 +6,8 @@
 import {startCombinedServer,createIntegratedApp} from './vendor/cryptojuju-charts/backtest/agents/render/integrated-api.mjs';
 import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
-import {forceInactive} from './segmented-pilot-inactive.mjs';
-import {runFirstLongPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
+import {forceInactive,approveVerifiedLongPilot} from './segmented-pilot-inactive.mjs';
+import {runFirstLongPreflight,runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
 console.log('CJ_SEGMENTED_PILOT_INTERLOCK '+JSON.stringify(forceInactive(process.env,process.versions.node)));
 import {probeDatabase} from './vendor/cryptojuju-charts/backtest/agents/render/db-readiness.mjs';
 
@@ -33,12 +33,21 @@ await startCombinedServer({createApp:async()=>{
   if(process.env.CJ_LEGACY_IMPORT_ENABLED==='1')
     registerLegacyImport(combined.app,express);
   // One read-only preflight per instance before the existing supervisor starts.
-  // No public route and no mission activation; preserve normal agent startup on failure.
+  // Exact user-approved 4h only; remaining timeframes are read-only proposals.
+  // No public route, no additional scheduler. Preserve normal agent startup on failure.
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
       const result=await runFirstLongPreflight();
       console.log('CJ_FIRST_LONG_PREFLIGHT '+JSON.stringify(result));
+      const approval=approveVerifiedLongPilot(process.env,result);
+      console.log('CJ_FIRST_LONG_APPROVAL '+JSON.stringify(approval));
+      if(approval.status==='LONG_PILOT_APPROVED_SINGLE_MISSION'){
+        for(const timeframe of ['1h','30m','15m']){
+          const proposal=await runExpansionPreflight({exchange:'BITUNIX',symbol:'BTCUSDT',timeframe,segmentIndex:0});
+          console.log('CJ_NEXT_TIMEFRAME_PREFLIGHT '+JSON.stringify({timeframe,...proposal}));
+        }
+      }
     }catch{console.error('CJ_FIRST_LONG_PREFLIGHT '+JSON.stringify({status:'PREFLIGHT_BLOCKED',code:'STARTUP_PREFLIGHT_FAILED'}));}
     return originalStart();
   };
