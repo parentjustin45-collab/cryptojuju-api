@@ -33,3 +33,24 @@ export function approveVerifiedPilot(env,result){
  env.CJ_SEGMENT_STREAM_MISSION_APPROVED_SHA=APPROVED_PLAN_SHA;
  return {status:'PILOT_APPROVED_SINGLE_MISSION',planSha256:APPROVED_PLAN_SHA,archiveId:APPROVED_ARCHIVE_ID,longDetailEnabled:false,paidCalls:0,noTrading:true};
 }
+
+export const APPROVED_LONG_PLAN_SHA='95a5785061de89c63f9bd2d6b95d9392e4b94849fe66327559db045af04f482d';
+export const APPROVED_LONG_ARCHIVE_ID='497f1977d63716cd0fb5643b28f9e19cd699e371ad3bf518f8d9d9ea078367f5';
+const PRIOR_DAILY_RECEIPT='0026b606c12c64151fab0eb16f1a9455a3b3661969ac1011efdcea90597a0a6d';
+// Exact 4h approval only; no approval of further timeframes here.
+export function approveVerifiedLongPilot(env,result){
+ const p=result?.proposal;
+ if(result?.status!=='FIRST_LONG_PLAN_PREPARED_NOT_APPROVED'||result.readOnly!==true||
+    result.planSha256!==APPROVED_LONG_PLAN_SHA||typeof result.plan!=='string'||
+    createHash('sha256').update(result.plan).digest('hex')!==APPROVED_LONG_PLAN_SHA||
+    p?.expectedParentArchiveId!==APPROVED_LONG_ARCHIVE_ID||p?.detailRoute!=='LONG_V2'||
+    p.segment?.bars!==5280||p.priceStep!==0.1||result.storage?.warning!==false||
+    result.prior?.status!=='PRIOR_DAILY_VERIFIED'||result.prior.receiptSha256!==PRIOR_DAILY_RECEIPT||
+    env.CJ_AGENT_RUNTIME_ENABLED!=='1')return {status:'LONG_PILOT_APPROVAL_BLOCKED',paidCalls:0,noTrading:true};
+ const plan=JSON.parse(result.plan),j=plan.jobs?.[0];
+ if(plan.protocol!=='CJ_SEGMENT_STREAM_MISSION_PILOT_V2'||plan.jobs.length!==1||j.exchange!=='BITUNIX'||j.symbol!=='BTCUSDT'||j.timeframe!=='4h'||j.segmentIndex!==0||j.mode!=='frozen'||j.expectedArchiveId!==APPROVED_LONG_ARCHIVE_ID||j.priorReceiptSha256!==PRIOR_DAILY_RECEIPT)return {status:'LONG_PILOT_APPROVAL_BLOCKED',paidCalls:0,noTrading:true};
+ for(const key of PILOT_FLAGS)env[key]='1';
+ env.CJ_SEGMENT_STREAM_MISSION_PLAN=result.plan;
+ env.CJ_SEGMENT_STREAM_MISSION_APPROVED_SHA=APPROVED_LONG_PLAN_SHA;
+ return {status:'LONG_PILOT_APPROVED_SINGLE_MISSION',planSha256:APPROVED_LONG_PLAN_SHA,archiveId:APPROVED_LONG_ARCHIVE_ID,timeframe:'4h',priorReceiptSha256:PRIOR_DAILY_RECEIPT,paidCalls:0,noTrading:true};
+}
