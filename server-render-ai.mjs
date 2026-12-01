@@ -6,8 +6,8 @@
 import {startCombinedServer,createIntegratedApp} from './vendor/cryptojuju-charts/backtest/agents/render/integrated-api.mjs';
 import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
-import {forceInactive,approveVerifiedPilot} from './segmented-pilot-inactive.mjs';
-import {runReadOnlyPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-segmented-preflight.mjs';
+import {forceInactive} from './segmented-pilot-inactive.mjs';
+import {runFirstLongPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
 console.log('CJ_SEGMENTED_PILOT_INTERLOCK '+JSON.stringify(forceInactive(process.env,process.versions.node)));
 import {probeDatabase} from './vendor/cryptojuju-charts/backtest/agents/render/db-readiness.mjs';
 
@@ -37,10 +37,9 @@ await startCombinedServer({createApp:async()=>{
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
-      const result=await runReadOnlyPreflight();
-      console.log('CJ_SEGMENT_PREFLIGHT '+JSON.stringify(result));
-      console.log('CJ_SEGMENTED_PILOT_APPROVAL '+JSON.stringify(approveVerifiedPilot(process.env,result)));
-    }catch{console.error('CJ_SEGMENT_PREFLIGHT '+JSON.stringify({status:'PREFLIGHT_BLOCKED',code:'STARTUP_PREFLIGHT_FAILED'}));}
+      const result=await runFirstLongPreflight();
+      console.log('CJ_FIRST_LONG_PREFLIGHT '+JSON.stringify(result));
+    }catch{console.error('CJ_FIRST_LONG_PREFLIGHT '+JSON.stringify({status:'PREFLIGHT_BLOCKED',code:'STARTUP_PREFLIGHT_FAILED'}));}
     return originalStart();
   };
   return combined;
