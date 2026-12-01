@@ -6,6 +6,8 @@
 import {startCombinedServer,createIntegratedApp} from './vendor/cryptojuju-charts/backtest/agents/render/integrated-api.mjs';
 import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
+import pg from 'pg';
+import {createReviewIngress} from './call-review-ingress.mjs';
 import {forceInactive,stageApprovedSequence} from './segmented-pilot-inactive.mjs';
 import {runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
 import {approveAutoExpansion} from './auto-expansion-approval.mjs';
@@ -31,6 +33,14 @@ process.env.CJ_LLM_EVIDENCE_EXPORT_APPROVED=process.env.CJ_LLM_EVIDENCE_EXPORT_A
 process.env.CJ_LLM_DRY_RUN_ENABLED=process.env.CJ_LLM_DRY_RUN_ENABLED??'1';
 await startCombinedServer({createApp:async()=>{
   const combined=await createIntegratedApp();
+  // Optional narrow write service; no DB credentials ever reach the beta.
+  if(/^[a-f0-9]{64}$/.test(process.env.CJ_CALL_REVIEW_SERVICE_SECRET||'')&&process.env.DATABASE_URL){
+    const pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:3000,statement_timeout:5000,application_name:'cj_human_call_review'});
+    const intake=createReviewIngress(express,combined.app,{pool,secret:process.env.CJ_CALL_REVIEW_SERVICE_SECRET});
+    combined.app=intake.app;
+    void intake.prepare().then(p=>console.log('CJ_CALL_REVIEW_STORE '+JSON.stringify(p))).catch(()=>console.error('CJ_CALL_REVIEW_STORE {"status":"BLOCKED","code":"SCHEMA_OR_PROBE_FAILED"}'));
+  }else console.log('CJ_CALL_REVIEW_STORE {"status":"DISABLED"}');
+
   // Historical migration completed on 2026-11-24. Closed by default.
   // Reopening requires an explicit environment flag and a redeploy.
   if(process.env.CJ_LEGACY_IMPORT_ENABLED==='1')
