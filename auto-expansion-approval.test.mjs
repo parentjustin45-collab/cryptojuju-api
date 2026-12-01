@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {approveAutoExpansion,APPROVED_SHA} from './auto-expansion-approval.mjs';
+import {ETH_PROOF,PLAN_SHA,enabled} from './vendor/cryptojuju-charts/backtest/agents/render/historical-auto-expansion.mjs';
+import {forceInactive,PILOT_FLAGS} from './segmented-pilot-inactive.mjs';
+const proof={status:'PRIOR_DAILY_VERIFIED',readOnly:true,receiptSha256:ETH_PROOF.receiptSha,archiveId:ETH_PROOF.archiveId,detailArchiveId:ETH_PROOF.detailId,bars:877,simulations:39,pages:9,archiveRows:11,noTrainingExport:true,paidCalls:0};
+test('approved exact scope activates only after final ETH Daily receipt readback',()=>{const env={CJ_AGENT_RUNTIME_ENABLED:'1'};forceInactive(env,'22.22.0');assert.equal(PLAN_SHA,APPROVED_SHA);assert.equal(approveAutoExpansion(env,proof).status,'AUTO_EXPANSION_APPROVED_19_PAIRS');assert.ok(enabled(env));assert.equal(env.CJ_SEGMENT_STREAM_MISSION_PLAN,undefined);forceInactive(env,'22.22.0');assert.equal(enabled(env),false);});
+test('reject receipt mismatch, wrong archive, non-read-only result, missing runtime',()=>{for(const p of [{...proof,receiptSha256:'x'},{...proof,archiveId:'x'},{...proof,readOnly:false},{...proof,pages:8}]){const env={CJ_AGENT_RUNTIME_ENABLED:'1'};forceInactive(env,'22.22.0');assert.equal(approveAutoExpansion(env,p).status,'AUTO_EXPANSION_APPROVAL_BLOCKED');assert.ok(PILOT_FLAGS.every(k=>env[k]==='0'));assert.equal(enabled(env),false);}assert.equal(approveAutoExpansion({},proof).status,'AUTO_EXPANSION_APPROVAL_BLOCKED')});

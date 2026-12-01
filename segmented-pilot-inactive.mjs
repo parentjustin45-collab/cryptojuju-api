@@ -13,6 +13,8 @@ export function forceInactive(env,version){
  delete env.CJ_SEGMENT_STREAM_MISSION_APPROVED_SHA;
  delete env.CJ_SEGMENT_STREAM_NEXT_PLAN;
  delete env.CJ_SEGMENT_STREAM_NEXT_APPROVED_SHA;
+ env.CJ_SEGMENT_AUTO_EXPANSION_ENABLED='0';
+ delete env.CJ_SEGMENT_AUTO_EXPANSION_APPROVED_SHA;
  return {status:'PILOT_INACTIVE_FORCED',nodeVersion:version,allPilotFlagsOff:PILOT_FLAGS.every(k=>env[k]==='0'),planPresent:false,paidCalls:0,noTrading:true};
 }
 

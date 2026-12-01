@@ -8,7 +8,9 @@ import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
 import {forceInactive,stageApprovedSequence} from './segmented-pilot-inactive.mjs';
 import {runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
-import {approveEthDaily} from './eth-daily-approval.mjs';
+import {approveAutoExpansion} from './auto-expansion-approval.mjs';
+import {ETH_PROOF} from './vendor/cryptojuju-charts/backtest/agents/render/historical-auto-expansion.mjs';
+import {verifyCompletedDailyPilot} from './vendor/cryptojuju-charts/backtest/agents/render/historical-segmented-missions.mjs';
 console.log('CJ_SEGMENTED_PILOT_INTERLOCK '+JSON.stringify(forceInactive(process.env,process.versions.node)));
 import {probeDatabase} from './vendor/cryptojuju-charts/backtest/agents/render/db-readiness.mjs';
 
@@ -39,10 +41,10 @@ await startCombinedServer({createApp:async()=>{
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
-      const result=await runExpansionPreflight({exchange:'BITUNIX',symbol:'ETHUSDT',timeframe:'1d',segmentIndex:0});
-      console.log('CJ_ETH_DAILY_PREFLIGHT '+JSON.stringify(result));
-      console.log('CJ_ETH_DAILY_APPROVAL '+JSON.stringify(approveEthDaily(process.env,result)));
-    }catch{console.error('CJ_ETH_DAILY_APPROVAL {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
+      const result=await runExpansionPreflight({exchange:'BITUNIX',symbol:'ETHUSDT',timeframe:'1d',segmentIndex:0,prepare:db=>verifyCompletedDailyPilot(db,ETH_PROOF,{symbol:'ETHUSDT',timeframe:'1d',segmentIndex:0,bars:877})});
+      console.log('CJ_ETH_DAILY_CLOSURE '+JSON.stringify(result));
+      console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
+    }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     return originalStart();
   };
   return combined;
