@@ -24,6 +24,8 @@ console.log('CJ_STORAGE_POLICY '+JSON.stringify({configuredBudgetBytes:100000000
 process.env.CJ_OLDER_HISTORY_ENABLED=process.env.CJ_OLDER_HISTORY_ENABLED??'1';
 // Approved listing-adjusted Bitunix extension, only unused existing older slots.
 process.env.CJ_BITUNIX_OLDER_EXPANSION_ENABLED=process.env.CJ_BITUNIX_OLDER_EXPANSION_ENABLED??'1';
+// Exact reviewed DOGE retry only, existing lease and collection slots.
+process.env.CJ_DOGE_TARGETED_REPAIR_ENABLED=process.env.CJ_DOGE_TARGETED_REPAIR_ENABLED??'1';
 process.env.CJ_AUTONOMOUS_EXPERIMENTS_ENABLED=process.env.CJ_AUTONOMOUS_EXPERIMENTS_ENABLED??'1';
 // Approved independent Binance public archive ingestion; no orders.
 process.env.CJ_BINANCE_ARCHIVES_ENABLED=process.env.CJ_BINANCE_ARCHIVES_ENABLED??'1';
