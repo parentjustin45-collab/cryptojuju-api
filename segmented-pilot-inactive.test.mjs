@@ -34,3 +34,16 @@ test('4h refuses changed bytes, wrong prior receipt, warning, wrong route or dif
   const env={CJ_AGENT_RUNTIME_ENABLED:'1'};forceInactive(env,'22.22.0');assert.equal(approveVerifiedLongPilot(env,x).status,'LONG_PILOT_APPROVAL_BLOCKED');assert.ok(PILOT_FLAGS.every(k=>env[k]==='0'));
  }
 });
+
+import {stageApprovedSequence,COMPLETED_4H_RECEIPT,COMPLETED_4H_PLAN,APPROVED_SEQUENCE_PLAN,APPROVED_SEQUENCE_SHA} from './segmented-pilot-inactive.mjs';
+const completedProof={status:'PRIOR_LONG_VERIFIED',readOnly:true,timeframe:'4h',bars:5280,simulations:39,pages:22,archiveRows:24,receiptSha256:COMPLETED_4H_RECEIPT,archiveId:APPROVED_LONG_ARCHIVE_ID,noTrainingExport:true,paidCalls:0};
+test('stage only exact ordered continuation behind completed 4h, never activate it at startup',()=>{
+ const env={CJ_AGENT_RUNTIME_ENABLED:'1'};forceInactive(env,'22.22.0');
+ const r=stageApprovedSequence(env,completedProof);assert.equal(r.status,'SEQUENCE_STAGED_AWAITING_4H_NO_DUE_WORK');assert.equal(env.CJ_SEGMENT_STREAM_MISSION_PLAN,COMPLETED_4H_PLAN);assert.equal(env.CJ_SEGMENT_STREAM_NEXT_PLAN,APPROVED_SEQUENCE_PLAN);assert.equal(env.CJ_SEGMENT_STREAM_NEXT_APPROVED_SHA,APPROVED_SEQUENCE_SHA);assert.deepEqual(JSON.parse(APPROVED_SEQUENCE_PLAN).jobs.map(j=>j.timeframe),['1h','30m','15m']);
+ forceInactive(env,'22.22.0');assert.equal(env.CJ_SEGMENT_STREAM_NEXT_PLAN,undefined);assert.equal(env.CJ_SEGMENT_STREAM_NEXT_APPROVED_SHA,undefined);
+});
+test('sequence remains disabled on changed receipt, count, scope or non-read-only proof',()=>{
+ for(const proof of [{...completedProof,receiptSha256:'0'.repeat(64)},{...completedProof,archiveRows:25},{...completedProof,timeframe:'1h'},{...completedProof,readOnly:false}]){
+  const env={CJ_AGENT_RUNTIME_ENABLED:'1'};forceInactive(env,'22.22.0');assert.equal(stageApprovedSequence(env,proof).status,'SEQUENCE_STAGING_BLOCKED');assert.ok(PILOT_FLAGS.every(k=>env[k]==='0'));assert.equal(env.CJ_SEGMENT_STREAM_NEXT_PLAN,undefined);
+ }
+});
