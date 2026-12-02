@@ -38,6 +38,10 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Fetch the exact reviewed CryptoJuju research commit
         run: npm run prepare:research
+      - name: XRP official-source repair against isolated PostgreSQL 18
+        run: node vendor/cryptojuju-charts/backtest/agents/render/xrp-repair-integration.mjs
+        env:
+          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
       - name: Research scheduler/API/ledger/knowledge unit gates
         run: npm run test:agents-staging
       - name: Historical import endpoint denies unsigned uploads
