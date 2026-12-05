@@ -38,10 +38,15 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Fetch the exact reviewed CryptoJuju research commit
         run: npm run prepare:research
+      - name: Create independent database for AVAX repair fixture
+        run: |
+          node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try{await c.query("CREATE DATABASE cj_avax_repair");}finally{await c.end();}'
+        env:
+          DATABASE_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
       - name: Exact AVAX 15m repair against isolated PostgreSQL 18
         run: node vendor/cryptojuju-charts/backtest/agents/render/dec04-avax-15m-repair-integration.mjs
         env:
-          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_avax_repair
       - name: Research scheduler/API/ledger/knowledge unit gates
         run: npm run test:agents-staging
       - name: Historical import endpoint denies unsigned uploads
