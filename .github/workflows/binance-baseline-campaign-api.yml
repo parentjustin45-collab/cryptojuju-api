@@ -1,0 +1,114 @@
+name: Binance full baseline campaign API regression gate
+on:
+  push:
+    branches: [dev/binance-baseline-campaign-api-gate]
+    paths:
+      - 'server-render-ai.mjs'
+      - 'scripts/**'
+      - 'package.json'
+      - '.node-version'
+      - '.github/workflows/binance-baseline-campaign-api.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  real-integration-safe-off:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cj_dev
+          POSTGRES_PASSWORD: ci_only_password
+          POSTGRES_DB: cj_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cj_dev -d cj_dev"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Install API dependencies
+        run: npm install --no-audit --no-fund
+      - name: Fetch the exact reviewed CryptoJuju research commit
+        run: npm run prepare:research
+      - name: Verify frozen baseline inventory, retained pilots and off-default campaign worker
+        run: |
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {campaignCases,pilotCases,runBinanceBaselineCampaign,remainingCases} from "./vendor/cryptojuju-charts/backtest/agents/render/binance-baseline-campaign.mjs"; const a=campaignCases();assert.equal(a.length,75);assert.equal(a.reduce((n,c)=>n+c.bars,0),4476306);assert.deepEqual(pilotCases().map(c=>[c.symbol,c.timeframe,c.bars]),[["BTCUSDT","1d",1826],["BTCUSDT","15m",175296]]);assert.equal(remainingCases(a,new Set(pilotCases().map(c=>c.symbol+"|"+c.timeframe))).length,73);assert.equal((await runBinanceBaselineCampaign(null)).status,"BASELINE_CAMPAIGN_DISABLED");console.log("CJ_BASELINE_CAMPAIGN_API_SCOPE_PASS");'
+          node --check vendor/cryptojuju-charts/backtest/agents/render/supervisor.mjs
+      - name: Twenty exact Binance archive repairs and prior receipt preservation
+        run: node vendor/cryptojuju-charts/backtest/agents/render/dec04-binance-repair-integration.mjs
+        env:
+          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+      - name: Create independent database for AVAX fixture
+        run: |
+          node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try{await c.query("CREATE DATABASE cj_avax_repair");}finally{await c.end();}'
+        env:
+          DATABASE_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+      - name: Exact AVAX regular repair
+        run: node vendor/cryptojuju-charts/backtest/agents/render/dec05-avax-regular-repair-integration.mjs
+        env:
+          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_avax_repair
+      - name: Create independent database for Bitunix cohort 3 fixture
+        run: |
+          node --input-type=module -e 'import pg from "pg"; const c=new pg.Client({connectionString:process.env.DATABASE_URL}); await c.connect(); try{await c.query("CREATE DATABASE cj_bitunix_cohort3");}finally{await c.end();}'
+        env:
+          DATABASE_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+      - name: Cohort 3 real Bitunix first window and prior queue preservation
+        run: node vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-integration.mjs
+        env:
+          CJ_TEST_POSTGRES_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_bitunix_cohort3
+          CJ_ARCHIVE_DISK_BUDGET_BYTES: '10000000000'
+      - name: Research scheduler/API/ledger/knowledge unit gates
+        run: npm run test:agents-staging
+      - name: Historical import endpoint denies unsigned uploads
+        run: node --test scripts/legacy-import.test.mjs
+      - name: Read-only database readiness probe never prints credentials
+        run: npm run check:db-staging
+        env:
+          DATABASE_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+      - name: Real PostgreSQL 18 persistence using test-only local credentials
+        run: node vendor/cryptojuju-charts/backtest/agents/render/postgres-smoke.mjs
+        env:
+          DATABASE_URL: postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+      - name: Synthetic Bitunix proxy integration over a real Express HTTP server
+        run: node vendor/cryptojuju-charts/backtest/agents/render/integration-smoke.mjs
+        env:
+          CJ_AGENT_RUNTIME_ENABLED: '0'
+      - name: Start the ACTUAL combined API entrypoint with agents disabled
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CJ_AGENT_RUNTIME_ENABLED=0 CJ_AGENT_DB_PREFLIGHT=1 PORT=18888
+          export DATABASE_URL=postgres://cj_dev:ci_only_password@localhost:5432/cj_dev
+          node server-render-ai.mjs > /tmp/cj-api-staging.log 2>&1 &
+          child=$!
+          trap 'kill "$child" 2>/dev/null || true' EXIT
+          ok=0
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18888/healthz >/dev/null; then ok=1; break; fi
+            sleep 0.3
+          done
+          if [ "$ok" -ne 1 ]; then
+            cat /tmp/cj-api-staging.log
+            exit 1
+          fi
+          grep -q 'CJ_DB_PREFLIGHT {"status":"READY_FOR_SCHEMA_INITIALIZATION"' /tmp/cj-api-staging.log
+          node --input-type=module -e '
+            import assert from "node:assert/strict";
+            const base="http://127.0.0.1:18888";
+            const root=await (await fetch(base+"/")).json();
+            assert.equal(root.version,"1.1.0");
+            assert.equal(root.bitunixProxy,"online");
+            const status=await (await fetch(base+"/api/agents/status")).json();
+            assert.equal(status.status,"DISABLED");
+            const reject=await fetch(base+"/api/bitunix/proxy?url="+encodeURIComponent("http://localhost/admin"));
+            assert.equal(reject.status,403);
+            console.log("CJ_STAGING_API_SAFE_OFF PASS");
+          '
