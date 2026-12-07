@@ -122,8 +122,8 @@ if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
  try{
   const {runCandidatePilot}=await import('./binance-frozen-candidate-pilot.mjs');
   comparisonPool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,statement_timeout:10000,options:'-c default_transaction_read_only=on',application_name:'cj_frozen_candidate_pilot'});
-  // One short Daily pilot only; the long pilot has its own admission gate.
-  const r=await runCandidatePilot(comparisonPool,'1d');
+  // Daily receipt already archived; approved long BTC 15m pilot only.
+  const r=await runCandidatePilot(comparisonPool,'15m');
   const {comparisons,...receipt}=r;
   for(const x of comparisons)console.log('CJ_BINANCE_CANDIDATE_COMPARISON '+JSON.stringify({symbol:r.symbol,timeframe:r.timeframe,...x,readOnly:true,noSelection:true,noPromotion:true}));
   console.log('CJ_BINANCE_CANDIDATE_PILOT_COMPLETE '+JSON.stringify({...receipt,candidateCount:comparisons.length}));
