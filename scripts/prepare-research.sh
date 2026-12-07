@@ -188,3 +188,6 @@ node --test "$ROOT/bitunix-v5-training-pilot.test.mjs"
 
 node --check "$ROOT/bitunix-v5-training-campaign.mjs"
 node --test "$ROOT/bitunix-v5-training-campaign.test.mjs"
+
+node --check "$ROOT/v5-cross-exchange-expansion.mjs"
+node --test "$ROOT/v5-cross-exchange-expansion.test.mjs"
