@@ -1,0 +1,1285 @@
+{
+  "protocol": "CJ_BASELINE_PRODUCTION_RECEIPTS_V1",
+  "source": "Render production baseline completion logs",
+  "sourceApiCommit": "4e857f74b2bcbc7ab48a73be08e61432b51665d0",
+  "caseCount": 75,
+  "barCount": 4476306,
+  "signalCount": 2516851,
+  "cases": [
+    {
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "15m",
+      "bars": 124638,
+      "counts": {
+        "vector": 6687,
+        "momentum": 3151,
+        "speed": 19553,
+        "cipher": 19041,
+        "frank_cross": 3391,
+        "frank_divergence": 18321
+      },
+      "pages": 65,
+      "reportSha256": "6a2e485342b87ae2a85f345163009af1aa6f6633d593fe326d264e1e8f0c01dd",
+      "sourceSequenceSha256": "ac3e4eed4c0e736395e16e87c4c485cb35ce30c7c1695b08d0632f0c73f5cf5c",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "1d",
+      "bars": 1299,
+      "counts": {
+        "vector": 62,
+        "momentum": 28,
+        "speed": 161,
+        "cipher": 194,
+        "frank_cross": 63,
+        "frank_divergence": 199
+      },
+      "pages": 65,
+      "reportSha256": "dde78db6a39417f0c60e46fda7ffe1c1b2394d41861434e760d75833c9d45bba",
+      "sourceSequenceSha256": "dc3584ad0dfdebb4fdafa008e1e49039eab39136c133976c1ffb54f625bb7267",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "1h",
+      "bars": 31160,
+      "counts": {
+        "vector": 1608,
+        "momentum": 775,
+        "speed": 5038,
+        "cipher": 4748,
+        "frank_cross": 949,
+        "frank_divergence": 4750
+      },
+      "pages": 65,
+      "reportSha256": "d683f090a8fe692f3bc38244b61196745b8f699d1dace1b1219fd49258ba7d38",
+      "sourceSequenceSha256": "6ba693dc65363d2fdd977de7535ba01b35e8870c100a42f8c18c7e364084fb8f",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "30m",
+      "bars": 62319,
+      "counts": {
+        "vector": 3275,
+        "momentum": 1558,
+        "speed": 10020,
+        "cipher": 9500,
+        "frank_cross": 1771,
+        "frank_divergence": 9312
+      },
+      "pages": 65,
+      "reportSha256": "4da77eb8c1855774153d52a8d51f9c6e795c229155681149a6f06f0584bf626a",
+      "sourceSequenceSha256": "7ce648719b3e48b2a14c8350f08f7786daa4429cf2ecaaf73e78e5d2704880c7",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "1000PEPEUSDT",
+      "timeframe": "4h",
+      "bars": 7790,
+      "counts": {
+        "vector": 381,
+        "momentum": 190,
+        "speed": 1182,
+        "cipher": 1139,
+        "frank_cross": 324,
+        "frank_divergence": 1131
+      },
+      "pages": 65,
+      "reportSha256": "3b51c321ae011c67e11d8d4a8c2c81543c4e694bfd94a17a55af9213986ccf65",
+      "sourceSequenceSha256": "636f23086fa78b6536ff52ae4477c5be055eaf8ba2198939db287b186e7f0e97",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9568,
+        "momentum": 4478,
+        "speed": 27017,
+        "cipher": 26643,
+        "frank_cross": 4532,
+        "frank_divergence": 23337
+      },
+      "pages": 83,
+      "reportSha256": "4c3f329840aa975ae2ee10585b9154942d7dbafbdaf96a6a0fcd423102b7b051",
+      "sourceSequenceSha256": "8a33098ee9c6145015c4a04800029ab58dc0aa1787c070dd735abcfe0086e96a",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 92,
+        "momentum": 37,
+        "speed": 215,
+        "cipher": 257,
+        "frank_cross": 72,
+        "frank_divergence": 236
+      },
+      "pages": 83,
+      "reportSha256": "45d133e7add5371edd0a78ba4889a4bd888b64970e30cb17975161c555e1d6e4",
+      "sourceSequenceSha256": "de56966c87c911892ec337d2ad6ec48c3327cceb8584d6911b6bc08d6c9107ed",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2306,
+        "momentum": 1072,
+        "speed": 6798,
+        "cipher": 6724,
+        "frank_cross": 1258,
+        "frank_divergence": 6309
+      },
+      "pages": 83,
+      "reportSha256": "d2a5cd63bde154d322bfaa59df8ec09412a8d073106a9f50a9c16aff744e4687",
+      "sourceSequenceSha256": "b541ae1fd740d60e7139152b550cc073733e6d41db4ba36b985e4bc88f1cb3e0",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4623,
+        "momentum": 2182,
+        "speed": 13683,
+        "cipher": 13402,
+        "frank_cross": 2326,
+        "frank_divergence": 12251
+      },
+      "pages": 83,
+      "reportSha256": "ca5485d73df419a3f5716797b8817fc5c62680839e663bb3bef141dfc6455de4",
+      "sourceSequenceSha256": "064bf7af153a53086f5a430b5fc397ec9cdea233d4dbe6d53225a1f18cf9059b",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ADAUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 552,
+        "momentum": 257,
+        "speed": 1646,
+        "cipher": 1665,
+        "frank_cross": 372,
+        "frank_divergence": 1616
+      },
+      "pages": 83,
+      "reportSha256": "f3f1d1a85286485da6ea804b8dbfccbd9bb49bdb70d8b00cd8a910f65be18eb1",
+      "sourceSequenceSha256": "a3b6e32adbc70859fca5f65143177abeef6bc95febbce73e75eb8016c0637376",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9708,
+        "momentum": 4439,
+        "speed": 27087,
+        "cipher": 26771,
+        "frank_cross": 4468,
+        "frank_divergence": 23472
+      },
+      "pages": 83,
+      "reportSha256": "9c88c74a137551c75f207e0624acc62f5988331a316211cedc6c5bae68ca39fc",
+      "sourceSequenceSha256": "8d512e1c869b3d03f2e2548a596442e77a576819c978d45483f40d56627495ce",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 101,
+        "momentum": 33,
+        "speed": 221,
+        "cipher": 273,
+        "frank_cross": 82,
+        "frank_divergence": 251
+      },
+      "pages": 83,
+      "reportSha256": "f769457ef1bb696722dac09829c639936575fb1638959504c9c937e4c733f6cb",
+      "sourceSequenceSha256": "bff9a81268b574d01b4985ba8d6c240c5188183ded3f9303889f4865b06454b1",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2320,
+        "momentum": 1112,
+        "speed": 6763,
+        "cipher": 6584,
+        "frank_cross": 1181,
+        "frank_divergence": 6361
+      },
+      "pages": 83,
+      "reportSha256": "073c10abe0b0faab29031c7a7b8da98fe9578d18ed2fdd60bfebb4370ffbd2ad",
+      "sourceSequenceSha256": "d8d9f8693977e8f4c46721580dd83a6c7d932fa63efab2a4b318e742ff572725",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4840,
+        "momentum": 2184,
+        "speed": 13708,
+        "cipher": 13463,
+        "frank_cross": 2267,
+        "frank_divergence": 12215
+      },
+      "pages": 83,
+      "reportSha256": "415a3c86eee302f61fbce111f4480c65d4e501f1e7e648e7b4348937116fce17",
+      "sourceSequenceSha256": "e976ed591f7426607e61afc76f674b8b01dcdd97c300ef06e57fd1c707ff94ba",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ATOMUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 571,
+        "momentum": 264,
+        "speed": 1641,
+        "cipher": 1593,
+        "frank_cross": 377,
+        "frank_divergence": 1596
+      },
+      "pages": 83,
+      "reportSha256": "2ce97efa4d21cf5d45357c220db116b678110652801fba8198ee5ca742844739",
+      "sourceSequenceSha256": "b08bf38ada76b5c8e2e42e607eee38964dad1c85a2d26f0cc7eb19d9541672e5",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9713,
+        "momentum": 4464,
+        "speed": 26959,
+        "cipher": 26586,
+        "frank_cross": 4527,
+        "frank_divergence": 24986
+      },
+      "pages": 83,
+      "reportSha256": "60c0b407cf4873633713b1fc5bcc2dbdce0cd7e224fbf87bbfdedb3db5c19a49",
+      "sourceSequenceSha256": "22e4787b97382ef194217c497d251d7f37aee87b39a8d75cbc27fba92d836316",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 88,
+        "momentum": 40,
+        "speed": 207,
+        "cipher": 277,
+        "frank_cross": 73,
+        "frank_divergence": 285
+      },
+      "pages": 83,
+      "reportSha256": "c80927637c562e15b2c193b819333c58242bb328740088e3386dbd8aab7bad32",
+      "sourceSequenceSha256": "fcde4823ae7fdb1974d0941e1ac2c13605df1a6d4fa0243ea9cb365893d9ebef",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2355,
+        "momentum": 1095,
+        "speed": 6821,
+        "cipher": 6616,
+        "frank_cross": 1219,
+        "frank_divergence": 6515
+      },
+      "pages": 83,
+      "reportSha256": "0c09bd8103a6055188243dd21e2c5eff621c8c698313c1689e25d10445a96db5",
+      "sourceSequenceSha256": "8e6ddf8a80ed46a783b13375d1074a602211299b8ab10807583a8b08e8ccc438",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4767,
+        "momentum": 2174,
+        "speed": 13825,
+        "cipher": 13383,
+        "frank_cross": 2419,
+        "frank_divergence": 12738
+      },
+      "pages": 83,
+      "reportSha256": "f5b8b40dab92b40496ae4baf9e06797e1d39a43b1f094044a14c1386858877ec",
+      "sourceSequenceSha256": "67554d227e28ac015801b834a0f131dd1d7ccd2676ee6a4b48fbf44364917aea",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "AVAXUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 598,
+        "momentum": 272,
+        "speed": 1606,
+        "cipher": 1603,
+        "frank_cross": 359,
+        "frank_divergence": 1650
+      },
+      "pages": 83,
+      "reportSha256": "548a39b2853917c04f06c243f78d557c3d8a7e82e004e944ab23cf401be1f0d2",
+      "sourceSequenceSha256": "2ef3fc0fd82c934dd978099be5eee1d8df450a6d0e8bd6a31cbcb87173f67cd4",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9936,
+        "momentum": 4555,
+        "speed": 28538,
+        "cipher": 26600,
+        "frank_cross": 4366,
+        "frank_divergence": 25825
+      },
+      "pages": 83,
+      "reportSha256": "307f56be67487fa306baab940fa1057be5913dc6ed03ce044b436387dd14794a",
+      "sourceSequenceSha256": "50c99332b7f84ae013d2f1aa3f0bca2c9eb04bc83b93caaee4b62f21d80da0a9",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 88,
+        "momentum": 45,
+        "speed": 259,
+        "cipher": 252,
+        "frank_cross": 68,
+        "frank_divergence": 259
+      },
+      "pages": 83,
+      "reportSha256": "2accf4e6ed06db3f40a15aebf209aad48b83d1da527d92d85d030543aca71a1b",
+      "sourceSequenceSha256": "97433f235d7c77571ab9ff832b641e727f76d71451e31577869448b85c8d17b2",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2330,
+        "momentum": 1130,
+        "speed": 7146,
+        "cipher": 6570,
+        "frank_cross": 1166,
+        "frank_divergence": 6577
+      },
+      "pages": 83,
+      "reportSha256": "822dbd42c450124c8f4195656c2db7037207556711bbaccf744b78d9493d5a07",
+      "sourceSequenceSha256": "44a1e88dfbdf701eac048ba3375aec91cbfe5dab640e376d1bd97a10618c450e",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4799,
+        "momentum": 2240,
+        "speed": 14266,
+        "cipher": 13226,
+        "frank_cross": 2308,
+        "frank_divergence": 12938
+      },
+      "pages": 83,
+      "reportSha256": "e1eb839573b51abdf06ddef9b735e5061f338d301bf98fd5256baa5c98304a03",
+      "sourceSequenceSha256": "0dddf4ebdeb274fe94a0ce41cbb0e3365f12dffd7b8651c63ed2241cc07e95b5",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BNBUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 578,
+        "momentum": 276,
+        "speed": 1785,
+        "cipher": 1660,
+        "frank_cross": 330,
+        "frank_divergence": 1666
+      },
+      "pages": 83,
+      "reportSha256": "e7322849f3ef9da5483095848e5e637cb6cf55064dff7d393e375d4ebbb7cf06",
+      "sourceSequenceSha256": "422bd7f5d22f78f71e545fe975c63e1b29bd90a1a7a747af6dd08eba599eef39",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9955,
+        "momentum": 4647,
+        "speed": 30015,
+        "cipher": 26807,
+        "frank_cross": 4306,
+        "frank_divergence": 26186
+      },
+      "pages": 83,
+      "reportSha256": "c92f386a30a65aac4ed8518fa2f0b8c7fe4c59c3099ad5766313c09c597d3750",
+      "sourceSequenceSha256": "8808346985869c12210b2e11b43420c6a48d6cf6aeaba2d7e2fc208de5842514",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_PILOT_V1_20261206"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 110,
+        "momentum": 49,
+        "speed": 234,
+        "cipher": 259,
+        "frank_cross": 64,
+        "frank_divergence": 270
+      },
+      "pages": 83,
+      "reportSha256": "be041b770dcdd3a290e248bf4535bef243e4cbbdbd2e1007d0bd928d71e64f68",
+      "sourceSequenceSha256": "be0cb06043720b9facb138c07f30173ee919b952ed7619809b9a3a2539510b41",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_PILOT_V1_20261206"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2578,
+        "momentum": 1103,
+        "speed": 8308,
+        "cipher": 6704,
+        "frank_cross": 1117,
+        "frank_divergence": 6839
+      },
+      "pages": 83,
+      "reportSha256": "3aaba0c495e934cca0b81d7b9d821195a03a5fce9e3f73faaff216c33bee9aa6",
+      "sourceSequenceSha256": "db8a26e52bb0a11c4ee8de5fe2324f58ad37172b76d8b7e260685275a6cc67e9",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 5015,
+        "momentum": 2207,
+        "speed": 16036,
+        "cipher": 13419,
+        "frank_cross": 2249,
+        "frank_divergence": 13216
+      },
+      "pages": 83,
+      "reportSha256": "188b5cdec63187901f1783b498db97b401f164cc6af3f43e433a6912dab589ea",
+      "sourceSequenceSha256": "f26d42fa646706a0796d7856e03d8b55820bd9c429e3408753e67ba7240372f1",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "BTCUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 657,
+        "momentum": 257,
+        "speed": 2137,
+        "cipher": 1621,
+        "frank_cross": 293,
+        "frank_divergence": 1730
+      },
+      "pages": 83,
+      "reportSha256": "4a067dbeb1d0b139c1c411c00333f318616c881a6a05fcd22d4cc544b6d0eb54",
+      "sourceSequenceSha256": "f0770fdf3e491faa3216faa58eff76d6dba95995003405b22e6c955f004180a3",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9411,
+        "momentum": 4507,
+        "speed": 28212,
+        "cipher": 26947,
+        "frank_cross": 4605,
+        "frank_divergence": 25317
+      },
+      "pages": 83,
+      "reportSha256": "cfa0494f3d2d76ed447c7a651dca7bf03553bd34a5eecc5f8e470e76582eca3e",
+      "sourceSequenceSha256": "fbcd5566d6f8d39023042e1173306dee662a3cc231a7c1ea9b944b5616b8295a",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 94,
+        "momentum": 40,
+        "speed": 245,
+        "cipher": 277,
+        "frank_cross": 79,
+        "frank_divergence": 272
+      },
+      "pages": 83,
+      "reportSha256": "e2baaa5348b132abd4b593340ea57bb706ab82ccb61ec7df4d2175a11acf6b38",
+      "sourceSequenceSha256": "2ff40047c0792f83034c1178751815bac824b192d7409dd99f8dcb3d355e1fdd",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2283,
+        "momentum": 1076,
+        "speed": 7177,
+        "cipher": 6656,
+        "frank_cross": 1281,
+        "frank_divergence": 6651
+      },
+      "pages": 83,
+      "reportSha256": "3b650287c1b39a12c964ff42524cc2f67f304fb761de48f5d4ac84df64648038",
+      "sourceSequenceSha256": "14132e9341b8bbceed438325b0da69e1464538e7214ab47e87a3a35d11bbd516",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4547,
+        "momentum": 2209,
+        "speed": 14241,
+        "cipher": 13395,
+        "frank_cross": 2421,
+        "frank_divergence": 13087
+      },
+      "pages": 83,
+      "reportSha256": "ba19f62afdbd3d330f8426edd18ee910fa8e07c1c8a886c3a57576b745d28091",
+      "sourceSequenceSha256": "a93f521dd86e3719c55081cac060df405913f2f2bf8e6f1abd0889b9b37b37a7",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOGEUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 547,
+        "momentum": 261,
+        "speed": 1762,
+        "cipher": 1653,
+        "frank_cross": 386,
+        "frank_divergence": 1671
+      },
+      "pages": 83,
+      "reportSha256": "5a2327b789d743d528ebe725896208c488538f2c0c56f17d3726d67b698ee150",
+      "sourceSequenceSha256": "85f7906907b28bae8798a8bc5d99c594bdbf8493cabc81b049a0f4caa08044d1",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOTUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9728,
+        "momentum": 4470,
+        "speed": 27131,
+        "cipher": 26717,
+        "frank_cross": 4464,
+        "frank_divergence": 23471
+      },
+      "pages": 83,
+      "reportSha256": "e3eec1f7c2bd6bbd09742fe11dce27ce25531c8da0923e5f88b18f1ef2df4342",
+      "sourceSequenceSha256": "e24c6bb60dc69e2baa772926eca6178b4a9a2206e127bdd7288d369f8d1a7352",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOTUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 74,
+        "momentum": 38,
+        "speed": 205,
+        "cipher": 279,
+        "frank_cross": 89,
+        "frank_divergence": 245
+      },
+      "pages": 83,
+      "reportSha256": "a0dc00533190e127e07273b71ce9aba3b7751616f39979a8c01b7f724b322721",
+      "sourceSequenceSha256": "573b53018c4eea8b0162444fdbea21d9230629d3b658c17942165b68a3a6d256",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOTUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2282,
+        "momentum": 1103,
+        "speed": 6765,
+        "cipher": 6680,
+        "frank_cross": 1197,
+        "frank_divergence": 6434
+      },
+      "pages": 83,
+      "reportSha256": "0e34b60d970d790152d02e55a5cba50953e625b6f9557c8dea6e86ed4f0e22e7",
+      "sourceSequenceSha256": "740023aacc9b6477beec5b93b9b4f7bd6d9d7bb9c981448b5ddce063839cb295",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOTUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4693,
+        "momentum": 2161,
+        "speed": 13638,
+        "cipher": 13594,
+        "frank_cross": 2331,
+        "frank_divergence": 12340
+      },
+      "pages": 83,
+      "reportSha256": "edbe5c9f97f75039653d427284dcd97dce02b8ab563c4a08de432bfc5db42630",
+      "sourceSequenceSha256": "f35812308f7f452c7160b53a2b7e1de1e93108cfc0f456eeab825bf932b3c47d",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "DOTUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 535,
+        "momentum": 257,
+        "speed": 1585,
+        "cipher": 1623,
+        "frank_cross": 383,
+        "frank_divergence": 1626
+      },
+      "pages": 83,
+      "reportSha256": "3ebfb1c91ff5936369c9eb2da65f473cefad4ee74c5624f48bc2186e0f90815a",
+      "sourceSequenceSha256": "0e676ff5896c2ee8360fe238ba5bbaf4ad6c30189364f5ffc06435993e61a3d0",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9524,
+        "momentum": 4529,
+        "speed": 29757,
+        "cipher": 26823,
+        "frank_cross": 4513,
+        "frank_divergence": 26418
+      },
+      "pages": 83,
+      "reportSha256": "276e39e3a82ec0b012c8ddd18e9a46749529c54c8a2cbfadf068d4f8f35ab0cc",
+      "sourceSequenceSha256": "deff289f294af6438ed8c7ab1fac67b85a43c8d5ab9b7b6eba80d2a2cdbabeb6",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 91,
+        "momentum": 41,
+        "speed": 213,
+        "cipher": 275,
+        "frank_cross": 60,
+        "frank_divergence": 276
+      },
+      "pages": 83,
+      "reportSha256": "98818c59a3bc904e46beb602d79f3801a578e38fa1860a67374b21baff171ba4",
+      "sourceSequenceSha256": "949a7aaf80cb590cc9159d3235fe40690acf32849ce56e7d06a40f51d3b546d1",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2362,
+        "momentum": 1056,
+        "speed": 8002,
+        "cipher": 6622,
+        "frank_cross": 1165,
+        "frank_divergence": 6724
+      },
+      "pages": 83,
+      "reportSha256": "6414c2e6cfe3222cba70e599870eb8163473ead5dfb441428a971f22377ec6b6",
+      "sourceSequenceSha256": "31e559c1b623876d80189fb28fbb519754121d69ac6d625f05f338f6c6e8f673",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4561,
+        "momentum": 2227,
+        "speed": 15639,
+        "cipher": 13518,
+        "frank_cross": 2224,
+        "frank_divergence": 13365
+      },
+      "pages": 83,
+      "reportSha256": "b4b6e575b0dc18aa1225848769d4ae5183952bcb8774a35469fd9ec60874ce16",
+      "sourceSequenceSha256": "835400d35d8c612225115f099ab7def3d7ca54daa328758c635a8e68eefd26d4",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "ETHUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 617,
+        "momentum": 270,
+        "speed": 1974,
+        "cipher": 1631,
+        "frank_cross": 335,
+        "frank_divergence": 1663
+      },
+      "pages": 83,
+      "reportSha256": "4ea85d314ec853732af186756947c629fdc1c458454dd7cf0ce0f7d6e4553e68",
+      "sourceSequenceSha256": "cd5921360a4f16f17369d17f7986089335245ef33a483e7a22bfc47307fb9c0a",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "timeframe": "15m",
+      "bars": 52086,
+      "counts": {
+        "vector": 3066,
+        "momentum": 1319,
+        "speed": 8667,
+        "cipher": 7905,
+        "frank_cross": 1292,
+        "frank_divergence": 7623
+      },
+      "pages": 41,
+      "reportSha256": "9dc1e663a6efcc73925b2e9282cb9bb3f3101bea821d77893254b38ab7157fc7",
+      "sourceSequenceSha256": "ac5516e2529fa6eb6eaa7805334b97475eecfbc0bb6b5d953583cd74a30af0e5",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "timeframe": "1d",
+      "bars": 543,
+      "counts": {
+        "vector": 25,
+        "momentum": 11,
+        "speed": 68,
+        "cipher": 82,
+        "frank_cross": 29,
+        "frank_divergence": 71
+      },
+      "pages": 41,
+      "reportSha256": "cdaeaabb8ae97a16a64af2ce4db9777ac108869261cb11f9af8210d2e454b0f9",
+      "sourceSequenceSha256": "8e6e4837b0d75646ed30e57f384aea0df249d882c9be8f9aa74c3b04c1b86ef6",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "timeframe": "1h",
+      "bars": 13022,
+      "counts": {
+        "vector": 734,
+        "momentum": 331,
+        "speed": 2186,
+        "cipher": 2004,
+        "frank_cross": 379,
+        "frank_divergence": 1880
+      },
+      "pages": 41,
+      "reportSha256": "d8611de3c7697eb58d3593efa5425f674749396ac521f2a83cc4d23fc6ac57cc",
+      "sourceSequenceSha256": "2691ece4a1602f31a378ed944976751ea5001af0cc74817f75b4e8b4392fe62f",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "timeframe": "30m",
+      "bars": 26043,
+      "counts": {
+        "vector": 1553,
+        "momentum": 648,
+        "speed": 4454,
+        "cipher": 3998,
+        "frank_cross": 702,
+        "frank_divergence": 3788
+      },
+      "pages": 41,
+      "reportSha256": "11da209d4a73475a8233943d7f9a780612ce7319423f1381de1ae1b9b78f17df",
+      "sourceSequenceSha256": "612031f013c6d209acaac2bb924c83b79faca73b4aba2f25b3646145c01a26bb",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "HYPEUSDT",
+      "timeframe": "4h",
+      "bars": 3256,
+      "counts": {
+        "vector": 206,
+        "momentum": 86,
+        "speed": 504,
+        "cipher": 481,
+        "frank_cross": 122,
+        "frank_divergence": 500
+      },
+      "pages": 41,
+      "reportSha256": "d7219f3e573eff173b516be2c739172c690684d644d176ced0db59558d99789b",
+      "sourceSequenceSha256": "a22deb61c43091de740fe2e7b6aae20bd22f1409a0f7ee624b47840e3b5fc6b4",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9845,
+        "momentum": 4414,
+        "speed": 26906,
+        "cipher": 26698,
+        "frank_cross": 4520,
+        "frank_divergence": 24725
+      },
+      "pages": 83,
+      "reportSha256": "215885cd6c6669040751a0fbc057e92c0beabd0b931c24327edf37ef516b257a",
+      "sourceSequenceSha256": "f57cce203458ad78f067dc14054992d9b6a801fc1eaa14f1ae70199ec524398c",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 81,
+        "momentum": 40,
+        "speed": 216,
+        "cipher": 257,
+        "frank_cross": 86,
+        "frank_divergence": 256
+      },
+      "pages": 83,
+      "reportSha256": "598a6b004d377f62131577aa1c3e5cb97bf571f603954374b91f48437d100c5e",
+      "sourceSequenceSha256": "0b97e6d3207e58bc5807ff805d4680630089b123cbf09677b50133234481e3cf",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2402,
+        "momentum": 1137,
+        "speed": 6956,
+        "cipher": 6642,
+        "frank_cross": 1242,
+        "frank_divergence": 6555
+      },
+      "pages": 83,
+      "reportSha256": "ef38b245a13f1d47bd3601041f3e3f23b458096c8d5cacdc52f8d52fca6223f2",
+      "sourceSequenceSha256": "303e015783518064728cdf161ba179473918ff9be70e9c15e17020807dca0b09",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4703,
+        "momentum": 2194,
+        "speed": 13781,
+        "cipher": 13360,
+        "frank_cross": 2370,
+        "frank_divergence": 12710
+      },
+      "pages": 83,
+      "reportSha256": "3812805cd889e1f946966314edd9125a51c57e1636c7d8f668a54790874763df",
+      "sourceSequenceSha256": "825f0cb351c4091f651b01dfce471aab57759e9b50aac0d0fda0e196a9af2c8f",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LINKUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 611,
+        "momentum": 263,
+        "speed": 1628,
+        "cipher": 1629,
+        "frank_cross": 359,
+        "frank_divergence": 1643
+      },
+      "pages": 83,
+      "reportSha256": "179e3e0802af79c2116daef5228ff50683c348614ee1884bbd1b3c5cb256c689",
+      "sourceSequenceSha256": "a28613089b6d9a33f9b5d46760a89fb164d767f9a93852c3465584f3a02effc6",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LTCUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9637,
+        "momentum": 4479,
+        "speed": 27848,
+        "cipher": 26942,
+        "frank_cross": 4397,
+        "frank_divergence": 24343
+      },
+      "pages": 83,
+      "reportSha256": "8cbb82d0810d8520230c721692061f9fd6d36b11c489165f3756b332d2661655",
+      "sourceSequenceSha256": "a4d2313644685980877b98022708233b571d0b1362f882af0926838b9759fed9",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LTCUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 96,
+        "momentum": 49,
+        "speed": 228,
+        "cipher": 287,
+        "frank_cross": 79,
+        "frank_divergence": 259
+      },
+      "pages": 83,
+      "reportSha256": "e6891359e1875713a7ee9559cede64d70c81ea9536b96ae14f148a5d0b84e922",
+      "sourceSequenceSha256": "1bebf2d5b36b7f65897effad89262be3bbf7bff3e52559cd2025e99dde883b8a",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LTCUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2278,
+        "momentum": 1130,
+        "speed": 7014,
+        "cipher": 6668,
+        "frank_cross": 1174,
+        "frank_divergence": 6428
+      },
+      "pages": 83,
+      "reportSha256": "c8867966c660f125c4bbd1be2e1db0a0ac6c1693c92cf956c7ee1b7490dbd8b1",
+      "sourceSequenceSha256": "48c8abf58b8ea740ba2631b2cce455338309946b0fe155559fab4531a6d9ae46",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LTCUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4557,
+        "momentum": 2242,
+        "speed": 14101,
+        "cipher": 13526,
+        "frank_cross": 2327,
+        "frank_divergence": 12668
+      },
+      "pages": 83,
+      "reportSha256": "21b975ed2d687ef32c7329f60e444fb60a8b0ec475151a487556cbe5923d22bd",
+      "sourceSequenceSha256": "38ee61228a4207542a13f29ab0568e2cda233961c2e79150ce7ca923f04bef9d",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "LTCUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 573,
+        "momentum": 263,
+        "speed": 1690,
+        "cipher": 1649,
+        "frank_cross": 362,
+        "frank_divergence": 1662
+      },
+      "pages": 83,
+      "reportSha256": "f2b104b88e83c3bea0999de84a18ea370d6af219c2d6db1d877d7dfa81da87ac",
+      "sourceSequenceSha256": "0c4e7799182963780e48aefab44c30cc18659dba84327fb8cd911932c89747db",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9705,
+        "momentum": 4602,
+        "speed": 28114,
+        "cipher": 26667,
+        "frank_cross": 4512,
+        "frank_divergence": 25345
+      },
+      "pages": 83,
+      "reportSha256": "ef5b964bf3dc4da8579e059380f5fb7c41cecdbf2006d14e0e820e07d72614a5",
+      "sourceSequenceSha256": "4395e2f2342a235f750608f0a06f8af432066cd5c37ef8636543db98b342fab9",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 95,
+        "momentum": 47,
+        "speed": 239,
+        "cipher": 255,
+        "frank_cross": 84,
+        "frank_divergence": 264
+      },
+      "pages": 83,
+      "reportSha256": "49ebfb1746735f6b5dbb9bfb333f032e7ce976d33fe6a3937326869a9ca8eaf1",
+      "sourceSequenceSha256": "0cb33544bf9cff423121335b676d553d755e252aa3527f7a74c0206f2f3dc94d",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2394,
+        "momentum": 1066,
+        "speed": 7348,
+        "cipher": 6616,
+        "frank_cross": 1281,
+        "frank_divergence": 6528
+      },
+      "pages": 83,
+      "reportSha256": "9e1278b0601b30bd48cf933646b751c8c6ac1961f43c112a7f6ba58ffab95441",
+      "sourceSequenceSha256": "e0dbe5871c639bbd5f87614e78bb6439aafdfe54ee88b92dbf0ad1899e98ad26",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4755,
+        "momentum": 2294,
+        "speed": 14526,
+        "cipher": 13284,
+        "frank_cross": 2492,
+        "frank_divergence": 12882
+      },
+      "pages": 83,
+      "reportSha256": "38652e882c54ddfd4c6594a5f8d22d07dc9534611e16d689b209b4b1f7d18040",
+      "sourceSequenceSha256": "7cf940e3676e953ccf0d7880d94ad0d3dd9c182b3e9d3497bac7b84be124e9ba",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "SOLUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 582,
+        "momentum": 276,
+        "speed": 1766,
+        "cipher": 1611,
+        "frank_cross": 362,
+        "frank_divergence": 1618
+      },
+      "pages": 83,
+      "reportSha256": "fe3cee13c170589af793fa38e4632bf13c911fedc369a8b241a16d54d752b0d5",
+      "sourceSequenceSha256": "df07e5df7b63ddb8f0d0512a5ee1301000e35a718966695d669f58b51e923bc7",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9530,
+        "momentum": 4184,
+        "speed": 27940,
+        "cipher": 26408,
+        "frank_cross": 4076,
+        "frank_divergence": 23751
+      },
+      "pages": 83,
+      "reportSha256": "d7c56622d9fd42bfd71678314e928bf732c92b6f241d34e9bad4714139ff393d",
+      "sourceSequenceSha256": "119018437ad7b0998c98dfbd8247e07d5a4cd5bb6918b46f618f0fd14536aef1",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 85,
+        "momentum": 41,
+        "speed": 209,
+        "cipher": 287,
+        "frank_cross": 68,
+        "frank_divergence": 273
+      },
+      "pages": 83,
+      "reportSha256": "7779284eb0f92729e016b0b0df1c31b414df48926ce7bcc801c7732801d4e2e0",
+      "sourceSequenceSha256": "940c31564f318ba1199d03986eb0eb3597f1d726224b481d40c7c9452cfe190d",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2275,
+        "momentum": 1062,
+        "speed": 6619,
+        "cipher": 6270,
+        "frank_cross": 1087,
+        "frank_divergence": 6069
+      },
+      "pages": 83,
+      "reportSha256": "af91e353b847a18208bb6d5be6d11824dbcddb330c0c4e56eaca816418addc69",
+      "sourceSequenceSha256": "6f386639a2f139adb0b6bb2bcfbc603b78848bddfffe4fec57f2b16192c0b34b",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4654,
+        "momentum": 2060,
+        "speed": 13652,
+        "cipher": 13002,
+        "frank_cross": 2066,
+        "frank_divergence": 12123
+      },
+      "pages": 83,
+      "reportSha256": "d5a223cc948e7a3d9651d8c4335b778afa95b3893ad88d8aa059119af0a603c6",
+      "sourceSequenceSha256": "f1d54dff57d1fa1605ced9b3e8f8046498cc4222936ddf688f0dd7fc459ff371",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "TRXUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 570,
+        "momentum": 260,
+        "speed": 1531,
+        "cipher": 1677,
+        "frank_cross": 315,
+        "frank_divergence": 1584
+      },
+      "pages": 83,
+      "reportSha256": "7905f1b1df7a0a1002c080bdf3aa14c0f227762de10c0670d5ce0695231491c3",
+      "sourceSequenceSha256": "4fdcd3bb5c7d5ef605944948fd5e5a5cbe8c3d0a9f986a0500ae42928e19aaef",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "timeframe": "15m",
+      "bars": 175296,
+      "counts": {
+        "vector": 9341,
+        "momentum": 4511,
+        "speed": 27105,
+        "cipher": 26727,
+        "frank_cross": 4437,
+        "frank_divergence": 24409
+      },
+      "pages": 83,
+      "reportSha256": "19c65da75328736882be894c22670e0a9e5bbbaeacda240525652a75aed65995",
+      "sourceSequenceSha256": "df42c2c2bdc1b2d3b0dd7d47110823e81fe6ef64c30caffef54e17a4b2703e78",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "timeframe": "1d",
+      "bars": 1826,
+      "counts": {
+        "vector": 76,
+        "momentum": 43,
+        "speed": 249,
+        "cipher": 277,
+        "frank_cross": 64,
+        "frank_divergence": 273
+      },
+      "pages": 83,
+      "reportSha256": "322cdc37c8ebcde38a9f9f86b7f318980ad7b68e3627bda74d4c9dd6012a88a6",
+      "sourceSequenceSha256": "849666682bcddc54069c712a2506b4e6e2f9aea881260113023d7a96d1c0c0f2",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "timeframe": "1h",
+      "bars": 43824,
+      "counts": {
+        "vector": 2150,
+        "momentum": 1057,
+        "speed": 6974,
+        "cipher": 6752,
+        "frank_cross": 1248,
+        "frank_divergence": 6547
+      },
+      "pages": 83,
+      "reportSha256": "dc009e9830fafdd71a3717fdcebe4d3bf1cde6929e54981c8d80874d6bf0e543",
+      "sourceSequenceSha256": "59f30aa6a3537709a776e6dbe7f227d88519c099bb8e02eeff03cddaf8809e07",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "timeframe": "30m",
+      "bars": 87648,
+      "counts": {
+        "vector": 4350,
+        "momentum": 2232,
+        "speed": 13912,
+        "cipher": 13408,
+        "frank_cross": 2332,
+        "frank_divergence": 12759
+      },
+      "pages": 83,
+      "reportSha256": "dc4e23dee782d8b77687d2aa865271a4a9d79477fd7e29588a6667d1cad1c130",
+      "sourceSequenceSha256": "ef0881587ca43758e0899e80efc57fbe764718d6bc28143ed9f9a692d98ce0d8",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    },
+    {
+      "symbol": "XRPUSDT",
+      "timeframe": "4h",
+      "bars": 10956,
+      "counts": {
+        "vector": 527,
+        "momentum": 273,
+        "speed": 1711,
+        "cipher": 1615,
+        "frank_cross": 337,
+        "frank_divergence": 1631
+      },
+      "pages": 83,
+      "reportSha256": "c75e70345c916acd294102e9a387953d75dde076246539d6687dc08f6ea0b523",
+      "sourceSequenceSha256": "d2aca3ab04b9a72a7105aa83213df33eb2c6d1f8233672439a28f660928dafd6",
+      "protocol": "CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206"
+    }
+  ]
+}
