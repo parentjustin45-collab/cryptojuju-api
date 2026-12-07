@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import pg from 'pg';import {createHash} from 'node:crypto';import {gzipSync} from 'node:zlib';
+import {readBaselineQuality,aggregateQuality,verifyReport} from './binance-baseline-quality.mjs';
+const sha=x=>createHash('sha256').update(x).digest('hex');
+const CH=['vector','momentum','speed','cipher','frank_cross','frank_divergence'];
+const protocol='CJ_BINANCE_FROZEN_BASELINE_CAMPAIGN_V1_20261206',id='a'.repeat(64),seq='b'.repeat(64);
+const c={symbol:'TESTUSDT',timeframe:'1d',startMs:Date.UTC(2021,10,24),endMs:Date.UTC(2026,10,24),bars:1826};
+const counts=Object.fromEntries(CH.map(ch=>[ch,10])),z={events:10,warmupExcluded:1,edgeExcluded:1,eligible:8,early:1,onPivot:2,late:1,redundant:1,outsidePivot:3,pivots:10,missed:5,boundaryPivots:1};
+const p={id,protocol,symbol:c.symbol,timeframe:c.timeframe,startMs:c.startMs,endMs:c.endMs,bars:c.bars,exchange:'BINANCE_UM',status:'BINANCE_FROZEN_BASELINE_VERIFIED',sourceSequenceSha256:seq,noTrading:true,noPromotion:true,noTuning:true,noTrainingExport:true,noSyntheticBars:true,indicatorCount:5,warmupBars:480,counts,eventSha256:Object.fromEntries(CH.map(ch=>[ch,'c'.repeat(64)])),pages:[{archiveKey:'test.zip',sha:'d'.repeat(64),rawBytes:100,events:60}],pivots:{status:'ORIGINAL_PIVOT_COUNTS_VERIFIED',noTrainingExport:true,spec:{version:'CJ_PIVOT_DIAGNOSTICS_V1',radius:3,prominenceBars:12,atrPeriod:14,prominenceAtr:2,matchBars:3,segmentWarmup:480,eventEdgeBars:18,pivotMissEdgeBars:21},channels:Object.fromEntries(CH.map(ch=>[ch,{...z}]))}};
+const fixture=x=>{const raw=Buffer.from(JSON.stringify(x));return {row:{id,protocol,symbol:c.symbol,timeframe:c.timeframe,start_ms:c.startMs,end_ms:c.endMs,sha:sha(raw),seq,raw_bytes:raw.length,report_gzip:gzipSync(raw)},e:{symbol:c.symbol,timeframe:c.timeframe,protocol,bars:c.bars,counts,pages:1,sourceSequenceSha256:seq,reportSha256:sha(raw)}}};
+const {row,e}=fixture(p),expected={caseCount:1,barCount:c.bars,signalCount:60,cases:[e]};
+assert.equal(verifyReport(row,e,c).bars,1826);
+const q=aggregateQuality([p]);assert.equal(q.signals,60);assert.equal(q.allChannels.vector.matchPct,50);assert.equal(q.allChannels.vector.pivotCoveragePct,400/9);assert.equal(q.byTimeframe['1d'].pairs,1);assert.equal(q.byTimeframe['15m'].channels.vector.matchPct,null);
+const bad=structuredClone(p);bad.pivots.channels.vector.outsidePivot=4;const f=fixture(bad);assert.throws(()=>verifyReport(f.row,f.e,c),/QUALITY_RECONCILIATION/);
+assert.throws(()=>verifyReport({...row,sha:'f'.repeat(64)},e,c),/QUALITY_ROW_IDENTITY/);
+const admin=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:1}),reader=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:1,options:'-c default_transaction_read_only=on'});
+try{
+ await admin.query("CREATE TABLE cj_binance_baseline_reports(id char(64) PRIMARY KEY,protocol text,symbol text,timeframe text,start_ms bigint,end_ms bigint,report_sha char(64),source_sequence_sha char(64),raw_bytes int,report_gzip bytea)");
+ await admin.query("CREATE TABLE cj_binance_baseline_signal_pages(id char(64),page_no int,archive_key text,page_sha char(64),raw_bytes int,events int)");
+ await admin.query("INSERT INTO cj_binance_baseline_reports VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)",[row.id,row.protocol,row.symbol,row.timeframe,row.start_ms,row.end_ms,row.sha,row.seq,row.raw_bytes,row.report_gzip]);
+ await admin.query("INSERT INTO cj_binance_baseline_signal_pages VALUES($1,0,'test.zip',$2,100,60)",[id,'d'.repeat(64)]);
+ const before=(await admin.query("SELECT md5(report_gzip) AS sha FROM cj_binance_baseline_reports")).rows;
+ const got=await readBaselineQuality(reader,{expected,cases:[c]});assert.equal(got.status,'BINANCE_BASELINE_QUALITY_VERIFIED');assert.equal(got.noTrainingExport,true);assert.equal(got.readOnly,true);assert.deepEqual(got.allChannels,q.allChannels);
+ assert.deepEqual((await admin.query("SELECT md5(report_gzip) AS sha FROM cj_binance_baseline_reports")).rows,before);
+ await admin.query("UPDATE cj_binance_baseline_signal_pages SET events=61");
+ await assert.rejects(readBaselineQuality(reader,{expected,cases:[c]}),/QUALITY_PAGE_RECEIPTS/);
+ await admin.query("UPDATE cj_binance_baseline_signal_pages SET events=60");
+ assert.equal((await readBaselineQuality(reader,{expected,cases:[c]})).signals,60);
+ console.log('CJ_BASELINE_QUALITY_READONLY_PG_PASS aggregate counts, hash and page checks, read-only transaction, corruption rejection');
+}finally{await reader.end();await admin.end();}
