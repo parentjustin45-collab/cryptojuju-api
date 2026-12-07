@@ -113,3 +113,20 @@ if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
   }catch(e){console.error('CJ_BINANCE_QUALITY_BLOCKED '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'READBACK_FAILED'));}
   finally{if(qualityPool)try{await qualityPool.end();}catch{/* no credentials */}}
 }
+
+
+// Approved Dec 7: frozen comparative pilot, private log output only.
+// Existing original reports and historical market data remain immutable.
+if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
+ let comparisonPool;
+ try{
+  const {runCandidatePilot}=await import('./binance-frozen-candidate-pilot.mjs');
+  comparisonPool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,statement_timeout:10000,options:'-c default_transaction_read_only=on',application_name:'cj_frozen_candidate_pilot'});
+  // One short Daily pilot only; the long pilot has its own admission gate.
+  const r=await runCandidatePilot(comparisonPool,'1d');
+  const {comparisons,...receipt}=r;
+  for(const x of comparisons)console.log('CJ_BINANCE_CANDIDATE_COMPARISON '+JSON.stringify({symbol:r.symbol,timeframe:r.timeframe,...x,readOnly:true,noSelection:true,noPromotion:true}));
+  console.log('CJ_BINANCE_CANDIDATE_PILOT_COMPLETE '+JSON.stringify({...receipt,candidateCount:comparisons.length}));
+ }catch(e){console.error('CJ_BINANCE_CANDIDATE_PILOT_BLOCKED '+(/^[A-Za-z0-9_]+$/.test(e?.message??'')?e.message:'PILOT_FAILED'));}
+ finally{if(comparisonPool)try{await comparisonPool.end();}catch{/* no credentials */}}
+}
