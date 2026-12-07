@@ -96,3 +96,20 @@ if(process.env.CJ_AGENT_DB_PREFLIGHT==='1'){
    }catch{console.error('CJ_LLM_FIRST_REVIEW_BLOCKED');}
    finally{if(pool)try{await pool.end();}catch{/* no secret logging */}}
  }
+
+
+// Approved Dec 7: one descriptive read-only report after production startup.
+// No public route, no market writes, no new paid model calls, no training export.
+if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
+  let qualityPool;
+  try{
+    const {readBaselineQuality}=await import('./binance-baseline-quality.mjs');
+    qualityPool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,statement_timeout:10000,options:'-c default_transaction_read_only=on',application_name:'cj_baseline_quality_readonly'});
+    const r=await readBaselineQuality(qualityPool);
+    const {byTimeframe,...summary}=r;
+    for(const [timeframe,stats] of Object.entries(byTimeframe))
+      console.log('CJ_BINANCE_QUALITY_TF '+JSON.stringify({protocol:r.protocol,timeframe,...stats,readOnly:true,noTrainingExport:true}));
+    console.log('CJ_BINANCE_QUALITY_COMPLETE '+JSON.stringify(summary));
+  }catch(e){console.error('CJ_BINANCE_QUALITY_BLOCKED '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'READBACK_FAILED'));}
+  finally{if(qualityPool)try{await qualityPool.end();}catch{/* no credentials */}}
+}
