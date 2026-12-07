@@ -67,7 +67,11 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
-      try{console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(await runCandidateCampaign(db,{approved:true})));}
+      try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
+        if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
+          try{const {runV5TrainingPilot}=await import('./bitunix-v5-training-pilot.mjs');console.log('CJ_BITUNIX_V5_PILOT '+JSON.stringify(await runV5TrainingPilot(db,{approved:true})));}
+          catch(e){console.error('CJ_BITUNIX_V5_PILOT_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V5_PILOT_BLOCKED'));}
+        }}
       catch(e){console.error('CJ_BINANCE_CANDIDATE_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'CAMPAIGN_BLOCKED'));}
     }})});
   };
