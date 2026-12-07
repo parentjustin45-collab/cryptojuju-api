@@ -1,0 +1,3696 @@
+[
+  {
+    "receipt": {
+      "status": "BINANCE_FROZEN_CANDIDATE_PILOT_VERIFIED",
+      "spec": {
+        "protocol": "CJ_FROZEN_CANDIDATE_COMPARISON_PILOT_V1_20261207",
+        "sourcePin": "238d441e9a4ff65bddb19dae9b3ed39279810aa1",
+        "candidateOrigin": "CJ_PROSPECTIVE_VALIDATION_V1_20261127",
+        "candidates": [
+          [
+            "vector",
+            "v3"
+          ],
+          [
+            "momentum",
+            "v2"
+          ],
+          [
+            "speed",
+            "v2"
+          ],
+          [
+            "speed",
+            "v3"
+          ],
+          [
+            "cipher",
+            "v2"
+          ],
+          [
+            "cipher",
+            "v3"
+          ],
+          [
+            "frank_divergence",
+            "v3"
+          ]
+        ],
+        "scope": "BTCUSDT Daily then 15m; descriptive historical only",
+        "warmup": 480,
+        "independentFutureStartUtc": "2026-12-08T00:00:00Z",
+        "independentFutureEndExclusiveUtc": "2027-03-08T00:00:00Z",
+        "noTrainingExport": true,
+        "noTuning": true,
+        "noSelection": true,
+        "noPromotion": true,
+        "noTrading": true
+      },
+      "symbol": "BTCUSDT",
+      "timeframe": "1d",
+      "startMs": 1637712000000,
+      "endMs": 1795478400000,
+      "baselineReportSha256": "be041b770dcdd3a290e248bf4535bef243e4cbbdbd2e1007d0bd928d71e64f68",
+      "sourceSequenceSha256": "be0cb06043720b9facb138c07f30173ee919b952ed7619809b9a3a2539510b41",
+      "precision": {
+        "priceStep": 0.1,
+        "policy": "FROZEN_BTC_MATCHED_RESEARCH_STEP_NOT_BINANCE_NATIVE_TICK",
+        "evidenceSha256": "e96fb7751dd58925ad4f3afc125f5c0e13d1f838bb2f4006a6eecb86b67f7c18"
+      },
+      "originalParity": true,
+      "bars": 1826,
+      "readOnly": true,
+      "paidCalls": 0,
+      "noTrainingExport": true,
+      "noTuning": true,
+      "noSelection": true,
+      "noPromotion": true,
+      "noTrading": true,
+      "limitations": "Prior frozen candidates, same historical candles and pivot definition, descriptive only; simulated isolated 1x accounts, next-open fills, fixed 12-bar exits, hypothetical fees/slippage, no funding or live fills. No independent validation claim.",
+      "reportSha256": "4f8896c58de60161907f593d045c6964c8c335de3c8f870eb18fc8a0c303d9f9",
+      "candidateCount": 7
+    },
+    "comparisons": [
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "vector",
+        "version": "v3",
+        "baseline": {
+          "events": 110,
+          "warmupExcluded": 30,
+          "edgeExcluded": 3,
+          "eligible": 77,
+          "early": 3,
+          "onPivot": 14,
+          "late": 26,
+          "redundant": 2,
+          "outsidePivot": 32,
+          "pivots": 152,
+          "missed": 109,
+          "boundaryPivots": 0,
+          "matched": 43,
+          "matchPct": 55.84415584415584,
+          "coveragePct": 28.289473684210527
+        },
+        "candidate": {
+          "events": 126,
+          "warmupExcluded": 32,
+          "edgeExcluded": 4,
+          "eligible": 90,
+          "early": 5,
+          "onPivot": 13,
+          "late": 32,
+          "redundant": 2,
+          "outsidePivot": 38,
+          "pivots": 152,
+          "missed": 102,
+          "boundaryPivots": 0,
+          "matched": 50,
+          "matchPct": 55.55555555555556,
+          "coveragePct": 32.89473684210526
+        },
+        "delta": {
+          "matchPctPoints": -0.28860028860028564,
+          "coveragePctPoints": 4.605263157894733,
+          "matched": 7,
+          "late": 6,
+          "redundant": 0,
+          "missed": -7
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 80,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 44,
+              "timeExits": 35,
+              "trades": 79,
+              "wins": 29,
+              "meanGrossBps": -66.1352765415657,
+              "meanNetBps": -66.1352765415657,
+              "realizedReturnPct": -48.98004118067198,
+              "markedReturnPct": -48.090957516908404,
+              "maxCloseDrawdownPct": 60.007672084166664,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 39,
+                  "wins": 11,
+                  "netSum": -0.6014185204475887
+                },
+                "short": {
+                  "trades": 40,
+                  "wins": 18,
+                  "netSum": 0.0789498357692199
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 80,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 44,
+              "timeExits": 35,
+              "trades": 79,
+              "wins": 29,
+              "meanGrossBps": -66.1352765415657,
+              "meanNetBps": -81.04922716334343,
+              "realizedReturnPct": -54.71042595022373,
+              "markedReturnPct": -53.989907389765165,
+              "maxCloseDrawdownPct": 63.499806506297574,
+              "feesFractionOfInitial": 0.047826634058228776,
+              "slippageFractionOfInitial": 0.02384523456538332,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 39,
+                  "wins": 11,
+                  "netSum": -0.6593027060580554
+                },
+                "short": {
+                  "trades": 40,
+                  "wins": 18,
+                  "netSum": 0.019013811467641806
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 80,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 44,
+              "timeExits": 35,
+              "trades": 79,
+              "wins": 29,
+              "meanGrossBps": -66.1352765415657,
+              "meanNetBps": -95.96332789990662,
+              "realizedReturnPct": -59.80450210817181,
+              "markedReturnPct": -59.225973682168046,
+              "maxCloseDrawdownPct": 66.69169132740302,
+              "feesFractionOfInitial": 0.09096819875804817,
+              "slippageFractionOfInitial": 0.04536227412377438,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 39,
+                  "wins": 11,
+                  "netSum": -0.7171581143190134
+                },
+                "short": {
+                  "trades": 40,
+                  "wins": 18,
+                  "netSum": -0.04095217609024887
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 94,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 56,
+              "timeExits": 37,
+              "trades": 93,
+              "wins": 36,
+              "meanGrossBps": -47.76157265136079,
+              "meanNetBps": -47.76157265136079,
+              "realizedReturnPct": -47.45418125227009,
+              "markedReturnPct": -46.53850765846879,
+              "maxCloseDrawdownPct": 59.925452370102605,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 46,
+                  "wins": 16,
+                  "netSum": -0.4421382812391479
+                },
+                "short": {
+                  "trades": 47,
+                  "wins": 20,
+                  "netSum": -0.002044344418507569
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 94,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 56,
+              "timeExits": 37,
+              "trades": 93,
+              "wins": 36,
+              "meanGrossBps": -47.76157265136079,
+              "meanNetBps": -62.71430988890849,
+              "realizedReturnPct": -54.336408669903435,
+              "markedReturnPct": -53.60993981297916,
+              "maxCloseDrawdownPct": 64.08772655804077,
+              "feesFractionOfInitial": 0.057028062290592776,
+              "slippageFractionOfInitial": 0.02849544563067284,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 46,
+                  "wins": 16,
+                  "netSum": -0.5106790630297485
+                },
+                "short": {
+                  "trades": 47,
+                  "wins": 20,
+                  "netSum": -0.07256401893710046
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 94,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 56,
+              "timeExits": 37,
+              "trades": 93,
+              "wins": 36,
+              "meanGrossBps": -47.76157265136079,
+              "meanNetBps": -77.66716919122905,
+              "realizedReturnPct": -60.325740122527826,
+              "markedReturnPct": -59.75471380556199,
+              "maxCloseDrawdownPct": 67.82312619000155,
+              "feesFractionOfInitial": 0.1075123219062146,
+              "slippageFractionOfInitial": 0.05373048711054584,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 46,
+                  "wins": 16,
+                  "netSum": -0.5791857020354069
+                },
+                "short": {
+                  "trades": 47,
+                  "wins": 20,
+                  "netSum": -0.14311897144302366
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "b90562d52fb46c233675df60fa737d74d0a79765b4bf8dc1c2c7358a3192115d",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "momentum",
+        "version": "v2",
+        "baseline": {
+          "events": 49,
+          "warmupExcluded": 14,
+          "edgeExcluded": 0,
+          "eligible": 35,
+          "early": 2,
+          "onPivot": 1,
+          "late": 16,
+          "redundant": 1,
+          "outsidePivot": 15,
+          "pivots": 152,
+          "missed": 132,
+          "boundaryPivots": 1,
+          "matched": 19,
+          "matchPct": 54.285714285714285,
+          "coveragePct": 12.582781456953642
+        },
+        "candidate": {
+          "events": 57,
+          "warmupExcluded": 16,
+          "edgeExcluded": 0,
+          "eligible": 41,
+          "early": 2,
+          "onPivot": 1,
+          "late": 18,
+          "redundant": 1,
+          "outsidePivot": 19,
+          "pivots": 152,
+          "missed": 130,
+          "boundaryPivots": 1,
+          "matched": 21,
+          "matchPct": 51.21951219512195,
+          "coveragePct": 13.907284768211921
+        },
+        "delta": {
+          "matchPctPoints": -3.066202090592334,
+          "coveragePctPoints": 1.3245033112582796,
+          "matched": 2,
+          "late": 2,
+          "redundant": 0,
+          "missed": -2
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 35,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 0,
+              "timeExits": 28,
+              "trades": 28,
+              "wins": 15,
+              "meanGrossBps": -1.4820890327196405,
+              "meanNetBps": -1.4820890327196405,
+              "realizedReturnPct": -6.008025100326019,
+              "markedReturnPct": -6.008025100326019,
+              "maxCloseDrawdownPct": 26.678095167955902,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 17,
+                  "wins": 8,
+                  "netSum": -0.15962992328697412
+                },
+                "short": {
+                  "trades": 11,
+                  "wins": 7,
+                  "netSum": 0.15548007399535915
+                }
+              },
+              "sampleStatus": "INSUFFICIENT_TRADES"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 35,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 0,
+              "timeExits": 28,
+              "trades": 28,
+              "wins": 15,
+              "meanGrossBps": -1.4820890327196405,
+              "meanNetBps": -16.368747659230507,
+              "realizedReturnPct": -9.857626374086404,
+              "markedReturnPct": -9.857626374086404,
+              "maxCloseDrawdownPct": 26.910200563846498,
+              "feesFractionOfInitial": 0.029461451642939247,
+              "slippageFractionOfInitial": 0.014640156858226333,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 17,
+                  "wins": 8,
+                  "netSum": -0.18496397980329954
+                },
+                "short": {
+                  "trades": 11,
+                  "wins": 7,
+                  "netSum": 0.13913148635745412
+                }
+              },
+              "sampleStatus": "INSUFFICIENT_TRADES"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 35,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 0,
+              "timeExits": 28,
+              "trades": 28,
+              "wins": 15,
+              "meanGrossBps": -1.4820890327196405,
+              "meanNetBps": -31.253805815444604,
+              "realizedReturnPct": -13.554574302227351,
+              "markedReturnPct": -13.554574302227351,
+              "maxCloseDrawdownPct": 28.20053334530817,
+              "feesFractionOfInitial": 0.057716692022827996,
+              "slippageFractionOfInitial": 0.02868313223201386,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 17,
+                  "wins": 8,
+                  "netSum": -0.21028541550924865
+                },
+                "short": {
+                  "trades": 11,
+                  "wins": 7,
+                  "netSum": 0.12277475922600375
+                }
+              },
+              "sampleStatus": "INSUFFICIENT_TRADES"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 41,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 4,
+              "timeExits": 30,
+              "trades": 34,
+              "wins": 17,
+              "meanGrossBps": -105.1723621602193,
+              "meanNetBps": -105.1723621602193,
+              "realizedReturnPct": -35.946236544720634,
+              "markedReturnPct": -35.946236544720634,
+              "maxCloseDrawdownPct": 43.48602845908584,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 18,
+                  "wins": 9,
+                  "netSum": -0.24251635493041052
+                },
+                "short": {
+                  "trades": 16,
+                  "wins": 8,
+                  "netSum": -0.11506967641433517
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 41,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 4,
+              "timeExits": 30,
+              "trades": 34,
+              "wins": 17,
+              "meanGrossBps": -105.1723621602193,
+              "meanNetBps": -120.13469762838443,
+              "realizedReturnPct": -39.17425233158349,
+              "markedReturnPct": -39.17425233158349,
+              "maxCloseDrawdownPct": 44.49732148311072,
+              "feesFractionOfInitial": 0.025786914601132294,
+              "slippageFractionOfInitial": 0.012887310355153062,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 18,
+                  "wins": 9,
+                  "netSum": -0.2692671811834625
+                },
+                "short": {
+                  "trades": 16,
+                  "wins": 8,
+                  "netSum": -0.1391907907530445
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 41,
+              "conflicts": 0,
+              "ignored": 7,
+              "reversals": 4,
+              "timeExits": 30,
+              "trades": 34,
+              "wins": 17,
+              "meanGrossBps": -105.1723621602193,
+              "meanNetBps": -135.09667640310647,
+              "realizedReturnPct": -42.244108946924406,
+              "markedReturnPct": -42.244108946924406,
+              "maxCloseDrawdownPct": 45.55223061223192,
+              "feesFractionOfInitial": 0.05034756853565728,
+              "slippageFractionOfInitial": 0.025165485380313244,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 18,
+                  "wins": 9,
+                  "netSum": -0.29600469930653706
+                },
+                "short": {
+                  "trades": 16,
+                  "wins": 8,
+                  "netSum": -0.16332400046402493
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "1cc95eefa6848f8e65c4f6ac99f04d55c7b432ce6f286e81623e51cca13070f9",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "speed",
+        "version": "v2",
+        "baseline": {
+          "events": 234,
+          "warmupExcluded": 62,
+          "edgeExcluded": 5,
+          "eligible": 167,
+          "early": 7,
+          "onPivot": 17,
+          "late": 27,
+          "redundant": 13,
+          "outsidePivot": 103,
+          "pivots": 152,
+          "missed": 101,
+          "boundaryPivots": 0,
+          "matched": 51,
+          "matchPct": 30.538922155688624,
+          "coveragePct": 33.55263157894737
+        },
+        "candidate": {
+          "events": 201,
+          "warmupExcluded": 52,
+          "edgeExcluded": 4,
+          "eligible": 145,
+          "early": 7,
+          "onPivot": 17,
+          "late": 27,
+          "redundant": 8,
+          "outsidePivot": 86,
+          "pivots": 152,
+          "missed": 101,
+          "boundaryPivots": 0,
+          "matched": 51,
+          "matchPct": 35.172413793103445,
+          "coveragePct": 33.55263157894737
+        },
+        "delta": {
+          "matchPctPoints": 4.633491637414821,
+          "coveragePctPoints": 0,
+          "matched": 0,
+          "late": 0,
+          "redundant": -5,
+          "missed": 0
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -94.49348869647109,
+              "realizedReturnPct": -72.15000939267036,
+              "markedReturnPct": -71.66469007336967,
+              "maxCloseDrawdownPct": 78.6979600906518,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.14419025007517167
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.8952381255860097
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -109.5618703368473,
+              "realizedReturnPct": -76.46217475604973,
+              "markedReturnPct": -76.08770799814964,
+              "maxCloseDrawdownPct": 81.53710685591237,
+              "feesFractionOfInitial": 0.04910020830531367,
+              "slippageFractionOfInitial": 0.024696602918361406,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.2250258689441625
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.9801547047611576
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 36,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -124.63046487447279,
+              "realizedReturnPct": -80.11189035155142,
+              "markedReturnPct": -79.82564344892388,
+              "maxCloseDrawdownPct": 84.00146813498846,
+              "feesFractionOfInitial": 0.09241785006631123,
+              "slippageFractionOfInitial": 0.04649068581928033,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 18,
+                  "netSum": -0.305821126232062
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 18,
+                  "netSum": -1.065113987387139
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 149,
+              "conflicts": 0,
+              "ignored": 38,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -94.49348869647109,
+              "realizedReturnPct": -72.15000939267036,
+              "markedReturnPct": -71.66469007336967,
+              "maxCloseDrawdownPct": 78.6979600906518,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.14419025007517167
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.8952381255860097
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 149,
+              "conflicts": 0,
+              "ignored": 38,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -109.5618703368473,
+              "realizedReturnPct": -76.46217475604973,
+              "markedReturnPct": -76.08770799814964,
+              "maxCloseDrawdownPct": 81.53710685591237,
+              "feesFractionOfInitial": 0.04910020830531367,
+              "slippageFractionOfInitial": 0.024696602918361406,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.2250258689441625
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.9801547047611576
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 149,
+              "conflicts": 0,
+              "ignored": 38,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 36,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -124.63046487447279,
+              "realizedReturnPct": -80.11189035155142,
+              "markedReturnPct": -79.82564344892388,
+              "maxCloseDrawdownPct": 84.00146813498846,
+              "feesFractionOfInitial": 0.09241785006631123,
+              "slippageFractionOfInitial": 0.04649068581928033,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 18,
+                  "netSum": -0.305821126232062
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 18,
+                  "netSum": -1.065113987387139
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "acad1804487516410847e1eeeb6ed8d5bf46b2a70c9f24782f9b82dac10c7e30",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "speed",
+        "version": "v3",
+        "baseline": {
+          "events": 234,
+          "warmupExcluded": 62,
+          "edgeExcluded": 5,
+          "eligible": 167,
+          "early": 7,
+          "onPivot": 17,
+          "late": 27,
+          "redundant": 13,
+          "outsidePivot": 103,
+          "pivots": 152,
+          "missed": 101,
+          "boundaryPivots": 0,
+          "matched": 51,
+          "matchPct": 30.538922155688624,
+          "coveragePct": 33.55263157894737
+        },
+        "candidate": {
+          "events": 209,
+          "warmupExcluded": 54,
+          "edgeExcluded": 4,
+          "eligible": 151,
+          "early": 7,
+          "onPivot": 17,
+          "late": 27,
+          "redundant": 9,
+          "outsidePivot": 91,
+          "pivots": 152,
+          "missed": 101,
+          "boundaryPivots": 0,
+          "matched": 51,
+          "matchPct": 33.77483443708609,
+          "coveragePct": 33.55263157894737
+        },
+        "delta": {
+          "matchPctPoints": 3.235912281397468,
+          "coveragePctPoints": 0,
+          "matched": 0,
+          "late": 0,
+          "redundant": -4,
+          "missed": 0
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -94.49348869647109,
+              "realizedReturnPct": -72.15000939267036,
+              "markedReturnPct": -71.66469007336967,
+              "maxCloseDrawdownPct": 78.6979600906518,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.14419025007517167
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.8952381255860097
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -109.5618703368473,
+              "realizedReturnPct": -76.46217475604973,
+              "markedReturnPct": -76.08770799814964,
+              "maxCloseDrawdownPct": 81.53710685591237,
+              "feesFractionOfInitial": 0.04910020830531367,
+              "slippageFractionOfInitial": 0.024696602918361406,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.2250258689441625
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.9801547047611576
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 172,
+              "conflicts": 0,
+              "ignored": 61,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 36,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -124.63046487447279,
+              "realizedReturnPct": -80.11189035155142,
+              "markedReturnPct": -79.82564344892388,
+              "maxCloseDrawdownPct": 84.00146813498846,
+              "feesFractionOfInitial": 0.09241785006631123,
+              "slippageFractionOfInitial": 0.04649068581928033,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 18,
+                  "netSum": -0.305821126232062
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 18,
+                  "netSum": -1.065113987387139
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 155,
+              "conflicts": 0,
+              "ignored": 44,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -94.49348869647109,
+              "realizedReturnPct": -72.15000939267036,
+              "markedReturnPct": -71.66469007336967,
+              "maxCloseDrawdownPct": 78.6979600906518,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.14419025007517167
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.8952381255860097
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 155,
+              "conflicts": 0,
+              "ignored": 44,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 38,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -109.5618703368473,
+              "realizedReturnPct": -76.46217475604973,
+              "markedReturnPct": -76.08770799814964,
+              "maxCloseDrawdownPct": 81.53710685591237,
+              "feesFractionOfInitial": 0.04910020830531367,
+              "slippageFractionOfInitial": 0.024696602918361406,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 19,
+                  "netSum": -0.2250258689441625
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 19,
+                  "netSum": -0.9801547047611576
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 155,
+              "conflicts": 0,
+              "ignored": 44,
+              "reversals": 65,
+              "timeExits": 45,
+              "trades": 110,
+              "wins": 36,
+              "meanGrossBps": -94.49348869647109,
+              "meanNetBps": -124.63046487447279,
+              "realizedReturnPct": -80.11189035155142,
+              "markedReturnPct": -79.82564344892388,
+              "maxCloseDrawdownPct": 84.00146813498846,
+              "feesFractionOfInitial": 0.09241785006631123,
+              "slippageFractionOfInitial": 0.04649068581928033,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 54,
+                  "wins": 18,
+                  "netSum": -0.305821126232062
+                },
+                "short": {
+                  "trades": 56,
+                  "wins": 18,
+                  "netSum": -1.065113987387139
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "85a1de3bf0496ec7ce3cb9b73e1ca1b5bbfbc107b4e5ddcde36741c9e2b58b7e",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "cipher",
+        "version": "v2",
+        "baseline": {
+          "events": 259,
+          "warmupExcluded": 67,
+          "edgeExcluded": 5,
+          "eligible": 187,
+          "early": 11,
+          "onPivot": 4,
+          "late": 79,
+          "redundant": 5,
+          "outsidePivot": 88,
+          "pivots": 152,
+          "missed": 57,
+          "boundaryPivots": 1,
+          "matched": 94,
+          "matchPct": 50.26737967914438,
+          "coveragePct": 62.25165562913907
+        },
+        "candidate": {
+          "events": 289,
+          "warmupExcluded": 74,
+          "edgeExcluded": 6,
+          "eligible": 209,
+          "early": 15,
+          "onPivot": 1,
+          "late": 95,
+          "redundant": 5,
+          "outsidePivot": 93,
+          "pivots": 152,
+          "missed": 41,
+          "boundaryPivots": 0,
+          "matched": 111,
+          "matchPct": 53.110047846889955,
+          "coveragePct": 73.02631578947368
+        },
+        "delta": {
+          "matchPctPoints": 2.842668167745572,
+          "coveragePctPoints": 10.774660160334612,
+          "matched": 17,
+          "late": 16,
+          "redundant": 0,
+          "missed": -16
+        },
+        "warningStats": {
+          "tested": 135,
+          "confirmed": 105,
+          "unresolved": 0
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 69,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 41.28674614744547,
+              "realizedReturnPct": 63.63906623132507,
+              "markedReturnPct": 54.36053129341389,
+              "maxCloseDrawdownPct": 38.48493504150209,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 34,
+                  "netSum": 0.8684714973716438
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 35,
+                  "netSum": -0.07989464595543563
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 68,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 26.237088376650565,
+              "realizedReturnPct": 22.787632810827162,
+              "markedReturnPct": 15.648248230479389,
+              "maxCloseDrawdownPct": 43.945873216042905,
+              "feesFractionOfInitial": 0.17347531926789284,
+              "slippageFractionOfInitial": 0.08690980195292314,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 34,
+                  "netSum": 0.7251389675656568
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 34,
+                  "netSum": -0.22401057957163018
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 67,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 11.187416650966583,
+              "realizedReturnPct": -7.905597181796297,
+              "markedReturnPct": -13.393171547987349,
+              "maxCloseDrawdownPct": 48.929289629180886,
+              "feesFractionOfInitial": 0.29900121102590416,
+              "slippageFractionOfInitial": 0.14982937385154252,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 33,
+                  "netSum": 0.5818782852187357
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 34,
+                  "netSum": -0.3681986271852739
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 215,
+              "conflicts": 0,
+              "ignored": 19,
+              "reversals": 171,
+              "timeExits": 24,
+              "trades": 195,
+              "wins": 74,
+              "meanGrossBps": 19.147402732578023,
+              "meanNetBps": 19.147402732578023,
+              "realizedReturnPct": 3.3925782226978285,
+              "markedReturnPct": -0.6874931531818285,
+              "maxCloseDrawdownPct": 60.6554844991721,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 36,
+                  "netSum": 0.8381166499298638
+                },
+                "short": {
+                  "trades": 98,
+                  "wins": 38,
+                  "netSum": -0.46474229664459166
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 215,
+              "conflicts": 0,
+              "ignored": 19,
+              "reversals": 171,
+              "timeExits": 24,
+              "trades": 195,
+              "wins": 72,
+              "meanGrossBps": 19.147402732578023,
+              "meanNetBps": 4.080576459008286,
+              "realizedReturnPct": -22.978530442218283,
+              "markedReturnPct": -26.136548448590624,
+              "maxCloseDrawdownPct": 61.82680089909589,
+              "feesFractionOfInitial": 0.1505872802022073,
+              "slippageFractionOfInitial": 0.07553801769382489,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 36,
+                  "netSum": 0.6918152134036409
+                },
+                "short": {
+                  "trades": 98,
+                  "wins": 36,
+                  "netSum": -0.61224397245298
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 215,
+              "conflicts": 0,
+              "ignored": 19,
+              "reversals": 171,
+              "timeExits": 24,
+              "trades": 195,
+              "wins": 68,
+              "meanGrossBps": 19.147402732578023,
+              "meanNetBps": -10.98627957814054,
+              "realizedReturnPct": -42.64926473110613,
+              "markedReturnPct": -45.089103828890686,
+              "maxCloseDrawdownPct": 64.87870643504822,
+              "feesFractionOfInitial": 0.2627659627891747,
+              "slippageFractionOfInitial": 0.13184655254360128,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 34,
+                  "netSum": 0.5455871004630725
+                },
+                "short": {
+                  "trades": 98,
+                  "wins": 34,
+                  "netSum": -0.7598195522368136
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "9f70e72e4c2f593c72a76a240736000dd30e82de1494b0ffb8ae065d62753f5d",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "cipher",
+        "version": "v3",
+        "baseline": {
+          "events": 259,
+          "warmupExcluded": 67,
+          "edgeExcluded": 5,
+          "eligible": 187,
+          "early": 11,
+          "onPivot": 4,
+          "late": 79,
+          "redundant": 5,
+          "outsidePivot": 88,
+          "pivots": 152,
+          "missed": 57,
+          "boundaryPivots": 1,
+          "matched": 94,
+          "matchPct": 50.26737967914438,
+          "coveragePct": 62.25165562913907
+        },
+        "candidate": {
+          "events": 281,
+          "warmupExcluded": 74,
+          "edgeExcluded": 7,
+          "eligible": 200,
+          "early": 15,
+          "onPivot": 2,
+          "late": 90,
+          "redundant": 6,
+          "outsidePivot": 87,
+          "pivots": 152,
+          "missed": 44,
+          "boundaryPivots": 1,
+          "matched": 107,
+          "matchPct": 53.5,
+          "coveragePct": 70.86092715231788
+        },
+        "delta": {
+          "matchPctPoints": 3.2326203208556166,
+          "coveragePctPoints": 8.609271523178812,
+          "matched": 13,
+          "late": 11,
+          "redundant": 1,
+          "missed": -13
+        },
+        "warningStats": {
+          "tested": 109,
+          "confirmed": 87,
+          "unresolved": 0
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 69,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 41.28674614744547,
+              "realizedReturnPct": 63.63906623132507,
+              "markedReturnPct": 54.36053129341389,
+              "maxCloseDrawdownPct": 38.48493504150209,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 34,
+                  "netSum": 0.8684714973716438
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 35,
+                  "netSum": -0.07989464595543563
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 68,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 26.237088376650565,
+              "realizedReturnPct": 22.787632810827162,
+              "markedReturnPct": 15.648248230479389,
+              "maxCloseDrawdownPct": 43.945873216042905,
+              "feesFractionOfInitial": 0.17347531926789284,
+              "slippageFractionOfInitial": 0.08690980195292314,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 34,
+                  "netSum": 0.7251389675656568
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 34,
+                  "netSum": -0.22401057957163018
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 192,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 165,
+              "timeExits": 26,
+              "trades": 191,
+              "wins": 67,
+              "meanGrossBps": 41.28674614744547,
+              "meanNetBps": 11.187416650966583,
+              "realizedReturnPct": -7.905597181796297,
+              "markedReturnPct": -13.393171547987349,
+              "maxCloseDrawdownPct": 48.929289629180886,
+              "feesFractionOfInitial": 0.29900121102590416,
+              "slippageFractionOfInitial": 0.14982937385154252,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 95,
+                  "wins": 33,
+                  "netSum": 0.5818782852187357
+                },
+                "short": {
+                  "trades": 96,
+                  "wins": 34,
+                  "netSum": -0.3681986271852739
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 207,
+              "conflicts": 0,
+              "ignored": 12,
+              "reversals": 173,
+              "timeExits": 21,
+              "trades": 194,
+              "wins": 74,
+              "meanGrossBps": 48.811484440813544,
+              "meanNetBps": 48.811484440813544,
+              "realizedReturnPct": 86.712281820211,
+              "markedReturnPct": 79.34425357606591,
+              "maxCloseDrawdownPct": 42.53795754294744,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 36,
+                  "netSum": 0.9656002174348565
+                },
+                "short": {
+                  "trades": 97,
+                  "wins": 38,
+                  "netSum": -0.01865741928307424
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 207,
+              "conflicts": 0,
+              "ignored": 12,
+              "reversals": 173,
+              "timeExits": 21,
+              "trades": 194,
+              "wins": 72,
+              "meanGrossBps": 48.811484440813544,
+              "meanNetBps": 33.760766873136646,
+              "realizedReturnPct": 39.48421564166482,
+              "markedReturnPct": 33.76511332993031,
+              "maxCloseDrawdownPct": 43.68671743973276,
+              "feesFractionOfInitial": 0.23369924956395685,
+              "slippageFractionOfInitial": 0.11707098180211814,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 36,
+                  "netSum": 0.8191713451355186
+                },
+                "short": {
+                  "trades": 97,
+                  "wins": 36,
+                  "netSum": -0.16421246779666782
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 207,
+              "conflicts": 0,
+              "ignored": 12,
+              "reversals": 173,
+              "timeExits": 21,
+              "trades": 194,
+              "wins": 69,
+              "meanGrossBps": 48.811484440813544,
+              "meanNetBps": 18.710080260551084,
+              "realizedReturnPct": 4.156315232887087,
+              "markedReturnPct": -0.2747465310970254,
+              "maxCloseDrawdownPct": 44.814221004350394,
+              "feesFractionOfInitial": 0.39974909893514704,
+              "slippageFractionOfInitial": 0.20030961449793563,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 97,
+                  "wins": 34,
+                  "netSum": 0.6728158919628422
+                },
+                "short": {
+                  "trades": 97,
+                  "wins": 35,
+                  "netSum": -0.3098403349081516
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "309c704d429f4cc1712a5cd6314732a3c4eb62332da1b097a87dc9f7bab2bcc8",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "1d",
+        "channel": "frank_divergence",
+        "version": "v3",
+        "baseline": {
+          "events": 270,
+          "warmupExcluded": 66,
+          "edgeExcluded": 5,
+          "eligible": 199,
+          "early": 17,
+          "onPivot": 0,
+          "late": 78,
+          "redundant": 7,
+          "outsidePivot": 97,
+          "pivots": 152,
+          "missed": 56,
+          "boundaryPivots": 1,
+          "matched": 95,
+          "matchPct": 47.73869346733668,
+          "coveragePct": 62.913907284768214
+        },
+        "candidate": {
+          "events": 226,
+          "warmupExcluded": 62,
+          "edgeExcluded": 5,
+          "eligible": 159,
+          "early": 9,
+          "onPivot": 0,
+          "late": 61,
+          "redundant": 4,
+          "outsidePivot": 85,
+          "pivots": 152,
+          "missed": 82,
+          "boundaryPivots": 0,
+          "matched": 70,
+          "matchPct": 44.0251572327044,
+          "coveragePct": 46.05263157894737
+        },
+        "delta": {
+          "matchPctPoints": -3.7135362346322793,
+          "coveragePctPoints": -16.861275705820844,
+          "matched": -25,
+          "late": -17,
+          "redundant": -3,
+          "missed": 26
+        },
+        "warningStats": {
+          "tested": 226,
+          "confirmed": 195,
+          "unresolved": 0
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 203,
+              "conflicts": 3,
+              "ignored": 45,
+              "reversals": 108,
+              "timeExits": 44,
+              "trades": 152,
+              "wins": 75,
+              "meanGrossBps": 90.21118395629959,
+              "meanNetBps": 90.21118395629959,
+              "realizedReturnPct": 174.08489970216286,
+              "markedReturnPct": 174.08489970216286,
+              "maxCloseDrawdownPct": 38.88075076228149,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 77,
+                  "wins": 40,
+                  "netSum": 1.255042534364022
+                },
+                "short": {
+                  "trades": 75,
+                  "wins": 35,
+                  "netSum": 0.11616746177173187
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 203,
+              "conflicts": 3,
+              "ignored": 45,
+              "reversals": 108,
+              "timeExits": 44,
+              "trades": 152,
+              "wins": 72,
+              "meanGrossBps": 90.21118395629959,
+              "meanNetBps": 75.13634019146116,
+              "realizedReturnPct": 118.14854746293003,
+              "markedReturnPct": 118.14854746293003,
+              "maxCloseDrawdownPct": 42.32377876113497,
+              "feesFractionOfInitial": 0.23340590028859812,
+              "slippageFractionOfInitial": 0.11706177027751309,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 77,
+                  "wins": 40,
+                  "netSum": 1.1383168301360287
+                },
+                "short": {
+                  "trades": 75,
+                  "wins": 32,
+                  "netSum": 0.0037555407741825253
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 203,
+              "conflicts": 3,
+              "ignored": 45,
+              "reversals": 108,
+              "timeExits": 44,
+              "trades": 152,
+              "wins": 71,
+              "meanGrossBps": 90.21118395629959,
+              "meanNetBps": 60.06165710214857,
+              "realizedReturnPct": 73.56811318595456,
+              "markedReturnPct": 73.56811318595456,
+              "maxCloseDrawdownPct": 47.279958375243964,
+              "feesFractionOfInitial": 0.4154608046776142,
+              "slippageFractionOfInitial": 0.20844975460044876,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 77,
+                  "wins": 40,
+                  "netSum": 1.021649773197153
+                },
+                "short": {
+                  "trades": 75,
+                  "wins": 31,
+                  "netSum": -0.10871258524449465
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 164,
+              "conflicts": 0,
+              "ignored": 36,
+              "reversals": 76,
+              "timeExits": 51,
+              "trades": 127,
+              "wins": 75,
+              "meanGrossBps": 121.7105834906289,
+              "meanNetBps": 121.7105834906289,
+              "realizedReturnPct": 245.29102654603778,
+              "markedReturnPct": 245.30794237749953,
+              "maxCloseDrawdownPct": 36.31985082333666,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 66,
+                  "wins": 44,
+                  "netSum": 1.3915429409769025
+                },
+                "short": {
+                  "trades": 61,
+                  "wins": 31,
+                  "netSum": 0.15418146935408375
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 164,
+              "conflicts": 0,
+              "ignored": 36,
+              "reversals": 76,
+              "timeExits": 51,
+              "trades": 127,
+              "wins": 71,
+              "meanGrossBps": 121.7105834906289,
+              "meanNetBps": 106.61334578613463,
+              "realizedReturnPct": 185.44610438701935,
+              "markedReturnPct": 185.0320122917454,
+              "maxCloseDrawdownPct": 37.06461371444429,
+              "feesFractionOfInitial": 0.20207266157432105,
+              "slippageFractionOfInitial": 0.10126306804309726,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 66,
+                  "wins": 42,
+                  "netSum": 1.2911766635481463
+                },
+                "short": {
+                  "trades": 61,
+                  "wins": 29,
+                  "netSum": 0.06281282793576294
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 164,
+              "conflicts": 0,
+              "ignored": 36,
+              "reversals": 76,
+              "timeExits": 51,
+              "trades": 127,
+              "wins": 68,
+              "meanGrossBps": 121.7105834906289,
+              "meanNetBps": 91.51648896053393,
+              "realizedReturnPct": 135.9063885418654,
+              "markedReturnPct": 135.2105570325877,
+              "maxCloseDrawdownPct": 37.80201404293153,
+              "feesFractionOfInitial": 0.3610889110768583,
+              "slippageFractionOfInitial": 0.18100802364733165,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 66,
+                  "wins": 40,
+                  "netSum": 1.1908608918909698
+                },
+                "short": {
+                  "trades": 61,
+                  "wins": 28,
+                  "netSum": -0.028601482092189132
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "435e2c109e1c66e20e23107567acafb9e9ab4ff8946f9ce4f09af00a14fc50c6",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      }
+    ],
+    "generatedAtUtc": "2026-12-07T09:39:01.994012017Z",
+    "sourceApiCommit": "ea85b9bfd11a61d1b4d266ba5283f1bd19d4006d",
+    "sourceRenderDeployment": "dep-dcb7t5ss728c739pqef0",
+    "usagePolicy": "DESCRIPTIVE_ONLY_NOT_FOR_CANDIDATE_SELECTION_OR_TRAINING"
+  },
+  {
+    "receipt": {
+      "status": "BINANCE_FROZEN_CANDIDATE_PILOT_VERIFIED",
+      "spec": {
+        "protocol": "CJ_FROZEN_CANDIDATE_COMPARISON_PILOT_V1_20261207",
+        "sourcePin": "238d441e9a4ff65bddb19dae9b3ed39279810aa1",
+        "candidateOrigin": "CJ_PROSPECTIVE_VALIDATION_V1_20261127",
+        "candidates": [
+          [
+            "vector",
+            "v3"
+          ],
+          [
+            "momentum",
+            "v2"
+          ],
+          [
+            "speed",
+            "v2"
+          ],
+          [
+            "speed",
+            "v3"
+          ],
+          [
+            "cipher",
+            "v2"
+          ],
+          [
+            "cipher",
+            "v3"
+          ],
+          [
+            "frank_divergence",
+            "v3"
+          ]
+        ],
+        "scope": "BTCUSDT Daily then 15m; descriptive historical only",
+        "warmup": 480,
+        "independentFutureStartUtc": "2026-12-08T00:00:00Z",
+        "independentFutureEndExclusiveUtc": "2027-03-08T00:00:00Z",
+        "noTrainingExport": true,
+        "noTuning": true,
+        "noSelection": true,
+        "noPromotion": true,
+        "noTrading": true
+      },
+      "symbol": "BTCUSDT",
+      "timeframe": "15m",
+      "startMs": 1637712000000,
+      "endMs": 1795478400000,
+      "baselineReportSha256": "c92f386a30a65aac4ed8518fa2f0b8c7fe4c59c3099ad5766313c09c597d3750",
+      "sourceSequenceSha256": "8808346985869c12210b2e11b43420c6a48d6cf6aeaba2d7e2fc208de5842514",
+      "precision": {
+        "priceStep": 0.1,
+        "policy": "FROZEN_BTC_MATCHED_RESEARCH_STEP_NOT_BINANCE_NATIVE_TICK",
+        "evidenceSha256": "e96fb7751dd58925ad4f3afc125f5c0e13d1f838bb2f4006a6eecb86b67f7c18"
+      },
+      "originalParity": true,
+      "bars": 175296,
+      "readOnly": true,
+      "paidCalls": 0,
+      "noTrainingExport": true,
+      "noTuning": true,
+      "noSelection": true,
+      "noPromotion": true,
+      "noTrading": true,
+      "limitations": "Prior frozen candidates, same historical candles and pivot definition, descriptive only; simulated isolated 1x accounts, next-open fills, fixed 12-bar exits, hypothetical fees/slippage, no funding or live fills. No independent validation claim.",
+      "reportSha256": "8d799426345c1d8f7917088ea00ee962f05bc3ce8b4f2b367e0f3e65d5801c8f",
+      "candidateCount": 7
+    },
+    "comparisons": [
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "vector",
+        "version": "v3",
+        "baseline": {
+          "events": 9955,
+          "warmupExcluded": 14,
+          "edgeExcluded": 0,
+          "eligible": 9941,
+          "early": 550,
+          "onPivot": 2289,
+          "late": 2663,
+          "redundant": 251,
+          "outsidePivot": 4188,
+          "pivots": 19677,
+          "missed": 14175,
+          "boundaryPivots": 0,
+          "matched": 5502,
+          "matchPct": 55.346544613217986,
+          "coveragePct": 27.961579509071505
+        },
+        "candidate": {
+          "events": 11137,
+          "warmupExcluded": 16,
+          "edgeExcluded": 0,
+          "eligible": 11121,
+          "early": 641,
+          "onPivot": 2563,
+          "late": 2849,
+          "redundant": 322,
+          "outsidePivot": 4746,
+          "pivots": 19677,
+          "missed": 13624,
+          "boundaryPivots": 0,
+          "matched": 6053,
+          "matchPct": 54.42855858286126,
+          "coveragePct": 30.76180312039437
+        },
+        "delta": {
+          "matchPctPoints": -0.9179860303567295,
+          "coveragePctPoints": 2.8002236113228633,
+          "matched": 551,
+          "late": 186,
+          "redundant": 71,
+          "missed": -551
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 9941,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 5395,
+              "timeExits": 4546,
+              "trades": 9941,
+              "wins": 4222,
+              "meanGrossBps": -0.3017267877092015,
+              "meanNetBps": -0.3017267877092015,
+              "realizedReturnPct": -47.2424604553454,
+              "markedReturnPct": -47.2424604553454,
+              "maxCloseDrawdownPct": 79.84601434680265,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 4970,
+                  "wins": 2132,
+                  "netSum": 0.1120822890184503
+                },
+                "short": {
+                  "trades": 4971,
+                  "wins": 2090,
+                  "netSum": -0.41202888868016996
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 9941,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 5395,
+              "timeExits": 4546,
+              "trades": 9941,
+              "wins": 3241,
+              "meanGrossBps": -0.3017267877092015,
+              "meanNetBps": -15.302255437418628,
+              "realizedReturnPct": -99.99998259914967,
+              "markedReturnPct": -99.99998259914967,
+              "maxCloseDrawdownPct": 99.99998591323516,
+              "feesFractionOfInitial": 0.9317923154027526,
+              "slippageFractionOfInitial": 0.4658075495699379,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 4970,
+                  "wins": 1632,
+                  "netSum": -7.341166467071541
+                },
+                "short": {
+                  "trades": 4971,
+                  "wins": 1609,
+                  "netSum": -7.870805663266388
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 9941,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 5395,
+              "timeExits": 4546,
+              "trades": 9941,
+              "wins": 2429,
+              "meanGrossBps": -0.3017267877092015,
+              "meanNetBps": -30.302790693171016,
+              "realizedReturnPct": -99.99999999999439,
+              "markedReturnPct": -99.99999999999439,
+              "maxCloseDrawdownPct": 99.9999999999952,
+              "feesFractionOfInitial": 0.868309681888364,
+              "slippageFractionOfInitial": 0.4340491736403243,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 4970,
+                  "wins": 1231,
+                  "netSum": -14.790690433156842
+                },
+                "short": {
+                  "trades": 4971,
+                  "wins": 1198,
+                  "netSum": -15.333313794924598
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 11121,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 6415,
+              "timeExits": 4706,
+              "trades": 11121,
+              "wins": 4655,
+              "meanGrossBps": -0.7378177480184293,
+              "meanNetBps": -0.7378177480184293,
+              "realizedReturnPct": -69.39935056665524,
+              "markedReturnPct": -69.39935056665524,
+              "maxCloseDrawdownPct": 88.50115675794295,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 5560,
+                  "wins": 2361,
+                  "netSum": -0.14634058190589633
+                },
+                "short": {
+                  "trades": 5561,
+                  "wins": 2294,
+                  "netSum": -0.6741865356653988
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 11121,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 6415,
+              "timeExits": 4706,
+              "trades": 11121,
+              "wins": 3536,
+              "meanGrossBps": -0.7378177480184293,
+              "meanNetBps": -15.738293938374865,
+              "realizedReturnPct": -99.99999828460126,
+              "markedReturnPct": -99.99999828460126,
+              "maxCloseDrawdownPct": 99.99999863138676,
+              "feesFractionOfInitial": 0.8605729459377607,
+              "slippageFractionOfInitial": 0.43020764475688955,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 5560,
+                  "wins": 1804,
+                  "netSum": -8.48410981730801
+                },
+                "short": {
+                  "trades": 5561,
+                  "wins": 1732,
+                  "netSum": -9.01844687155867
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 11121,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 6415,
+              "timeExits": 4706,
+              "trades": 11121,
+              "wins": 2642,
+              "meanGrossBps": -0.7378177480184293,
+              "meanNetBps": -30.73877698176149,
+              "realizedReturnPct": -99.99999999999991,
+              "markedReturnPct": -99.99999999999991,
+              "maxCloseDrawdownPct": 99.99999999999991,
+              "feesFractionOfInitial": 0.7952703763547273,
+              "slippageFractionOfInitial": 0.39753091608426855,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 5560,
+                  "wins": 1340,
+                  "netSum": -16.817712288058708
+                },
+                "short": {
+                  "trades": 5561,
+                  "wins": 1302,
+                  "netSum": -17.366881593358254
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "20e6e89857f64d65773e6c7bc952fccec17d8ad5d8618195306bb63ce17407fc",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "momentum",
+        "version": "v2",
+        "baseline": {
+          "events": 4647,
+          "warmupExcluded": 8,
+          "edgeExcluded": 1,
+          "eligible": 4638,
+          "early": 333,
+          "onPivot": 164,
+          "late": 1793,
+          "redundant": 122,
+          "outsidePivot": 2226,
+          "pivots": 19677,
+          "missed": 17387,
+          "boundaryPivots": 0,
+          "matched": 2290,
+          "matchPct": 49.374730487279,
+          "coveragePct": 11.637952939980687
+        },
+        "candidate": {
+          "events": 5194,
+          "warmupExcluded": 8,
+          "edgeExcluded": 1,
+          "eligible": 5185,
+          "early": 374,
+          "onPivot": 167,
+          "late": 2077,
+          "redundant": 124,
+          "outsidePivot": 2443,
+          "pivots": 19677,
+          "missed": 17059,
+          "boundaryPivots": 0,
+          "matched": 2618,
+          "matchPct": 50.49180327868852,
+          "coveragePct": 13.304873710423337
+        },
+        "delta": {
+          "matchPctPoints": 1.1170727914095195,
+          "coveragePctPoints": 1.6669207704426494,
+          "matched": 328,
+          "late": 284,
+          "redundant": 2,
+          "missed": -328
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 4639,
+              "conflicts": 0,
+              "ignored": 683,
+              "reversals": 1,
+              "timeExits": 3955,
+              "trades": 3956,
+              "wins": 1890,
+              "meanGrossBps": 0.5821606476261617,
+              "meanNetBps": 0.5821606476261617,
+              "realizedReturnPct": 6.694173273343917,
+              "markedReturnPct": 6.694173273343917,
+              "maxCloseDrawdownPct": 42.23683225236825,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 1985,
+                  "wins": 941,
+                  "netSum": 0.08768694298956851
+                },
+                "short": {
+                  "trades": 1971,
+                  "wins": 949,
+                  "netSum": 0.1426158092113407
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 4639,
+              "conflicts": 0,
+              "ignored": 683,
+              "reversals": 1,
+              "timeExits": 3955,
+              "trades": 3956,
+              "wins": 1404,
+              "meanGrossBps": 0.5821606476261617,
+              "meanNetBps": -14.417687951059344,
+              "realizedReturnPct": -99.71878434803408,
+              "markedReturnPct": -99.71878434803408,
+              "maxCloseDrawdownPct": 99.72680711291846,
+              "feesFractionOfInitial": 0.6323512695283906,
+              "slippageFractionOfInitial": 0.316234635975913,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 1985,
+                  "wins": 691,
+                  "netSum": -2.8891565221263837
+                },
+                "short": {
+                  "trades": 1971,
+                  "wins": 713,
+                  "netSum": -2.814480831312716
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 4639,
+              "conflicts": 0,
+              "ignored": 683,
+              "reversals": 1,
+              "timeExits": 3955,
+              "trades": 3956,
+              "wins": 1043,
+              "meanGrossBps": 0.5821606476261617,
+              "meanNetBps": -29.41751519607246,
+              "realizedReturnPct": -99.99926537816756,
+              "markedReturnPct": -99.99926537816756,
+              "maxCloseDrawdownPct": 99.99926961366235,
+              "feesFractionOfInitial": 0.5948271510317046,
+              "slippageFractionOfInitial": 0.29749426751587615,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 1985,
+                  "wins": 492,
+                  "netSum": -5.864512287437497
+                },
+                "short": {
+                  "trades": 1971,
+                  "wins": 551,
+                  "netSum": -5.773056724128784
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 5186,
+              "conflicts": 0,
+              "ignored": 687,
+              "reversals": 364,
+              "timeExits": 4135,
+              "trades": 4499,
+              "wins": 2173,
+              "meanGrossBps": 0.17884663551518887,
+              "meanNetBps": 0.17884663551518887,
+              "realizedReturnPct": -10.299340597832652,
+              "markedReturnPct": -10.299340597832652,
+              "maxCloseDrawdownPct": 48.44567972419596,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 2261,
+                  "wins": 1085,
+                  "netSum": -0.00171321657494998
+                },
+                "short": {
+                  "trades": 2238,
+                  "wins": 1088,
+                  "netSum": 0.08217631789323362
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 5186,
+              "conflicts": 0,
+              "ignored": 687,
+              "reversals": 364,
+              "timeExits": 4135,
+              "trades": 4499,
+              "wins": 1595,
+              "meanGrossBps": 0.17884663551518887,
+              "meanNetBps": -14.820948601348508,
+              "realizedReturnPct": -99.89538754050815,
+              "markedReturnPct": -99.89538754050815,
+              "maxCloseDrawdownPct": 99.89735875187957,
+              "feesFractionOfInitial": 0.6357591028802645,
+              "slippageFractionOfInitial": 0.31793923739347485,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 2261,
+                  "wins": 786,
+                  "netSum": -3.3923638409165724
+                },
+                "short": {
+                  "trades": 2238,
+                  "wins": 809,
+                  "netSum": -3.275580934830142
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 5186,
+              "conflicts": 0,
+              "ignored": 687,
+              "reversals": 364,
+              "timeExits": 4135,
+              "trades": 4499,
+              "wins": 1158,
+              "meanGrossBps": 0.17884663551518887,
+              "meanNetBps": -29.82071098710136,
+              "realizedReturnPct": -99.99987922782077,
+              "markedReturnPct": -99.99987922782077,
+              "maxCloseDrawdownPct": 99.9998800074,
+              "feesFractionOfInitial": 0.5935324897846828,
+              "slippageFractionOfInitial": 0.29683910097809413,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 2261,
+                  "wins": 548,
+                  "netSum": -6.781319987612619
+                },
+                "short": {
+                  "trades": 2238,
+                  "wins": 610,
+                  "netSum": -6.635017885484248
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "015579c677e0c58fcb5b536ccea55a55cfff120b5e5f25349287acd5c1c7ab61",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "speed",
+        "version": "v2",
+        "baseline": {
+          "events": 30015,
+          "warmupExcluded": 69,
+          "edgeExcluded": 2,
+          "eligible": 29944,
+          "early": 1433,
+          "onPivot": 3329,
+          "late": 3954,
+          "redundant": 4110,
+          "outsidePivot": 17118,
+          "pivots": 19677,
+          "missed": 10961,
+          "boundaryPivots": 0,
+          "matched": 8716,
+          "matchPct": 29.107667646273043,
+          "coveragePct": 44.29537022920161
+        },
+        "candidate": {
+          "events": 24140,
+          "warmupExcluded": 53,
+          "edgeExcluded": 2,
+          "eligible": 24085,
+          "early": 1316,
+          "onPivot": 3272,
+          "late": 3990,
+          "redundant": 2082,
+          "outsidePivot": 13425,
+          "pivots": 19677,
+          "missed": 11099,
+          "boundaryPivots": 0,
+          "matched": 8578,
+          "matchPct": 35.615528337139295,
+          "coveragePct": 43.594043807490976
+        },
+        "delta": {
+          "matchPctPoints": 6.507860690866252,
+          "coveragePctPoints": -0.7013264217106325,
+          "matched": -138,
+          "late": 36,
+          "redundant": -2028,
+          "missed": 138
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 6911,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -0.5130504758309866,
+              "realizedReturnPct": -74.01848524796408,
+              "markedReturnPct": -74.01848524796408,
+              "maxCloseDrawdownPct": 81.85773964896636,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 3462,
+                  "netSum": -0.4109246956977581
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 3449,
+                  "netSum": -0.4643394160699058
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 5197,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -15.513062253277269,
+              "realizedReturnPct": -99.99999999980432,
+              "markedReturnPct": -99.99999999980432,
+              "maxCloseDrawdownPct": 99.99999999984557,
+              "feesFractionOfInitial": 0.6302430650996217,
+              "slippageFractionOfInitial": 0.31505167264840545,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 2607,
+                  "netSum": -13.27279835395358
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 2590,
+                  "netSum": -13.192485850137382
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 3832,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -30.5130387157745,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6580402332157438,
+              "slippageFractionOfInitial": 0.32891550846022893,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 1927,
+                  "netSum": -26.128244391919708
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 1905,
+                  "netSum": -25.926999657191388
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 24087,
+              "conflicts": 0,
+              "ignored": 7065,
+              "reversals": 11127,
+              "timeExits": 5895,
+              "trades": 17022,
+              "wins": 6892,
+              "meanGrossBps": -0.5376524718297563,
+              "meanNetBps": -0.5376524718297563,
+              "realizedReturnPct": -74.97711468899439,
+              "markedReturnPct": -74.97711468899439,
+              "maxCloseDrawdownPct": 82.52712729111585,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8553,
+                  "wins": 3453,
+                  "netSum": -0.35234991081872946
+                },
+                "short": {
+                  "trades": 8469,
+                  "wins": 3439,
+                  "netSum": -0.5628421267298828
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 24087,
+              "conflicts": 0,
+              "ignored": 7065,
+              "reversals": 11127,
+              "timeExits": 5895,
+              "trades": 17022,
+              "wins": 5182,
+              "meanGrossBps": -0.5376524718297563,
+              "meanNetBps": -15.53775876441836,
+              "realizedReturnPct": -99.99999999980052,
+              "markedReturnPct": -99.99999999980052,
+              "maxCloseDrawdownPct": 99.99999999984256,
+              "feesFractionOfInitial": 0.6402476535929219,
+              "slippageFractionOfInitial": 0.3200603122472944,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8553,
+                  "wins": 2601,
+                  "netSum": -13.178291119649934
+                },
+                "short": {
+                  "trades": 8469,
+                  "wins": 2581,
+                  "netSum": -13.270081849142947
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 24087,
+              "conflicts": 0,
+              "ignored": 7065,
+              "reversals": 11127,
+              "timeExits": 5895,
+              "trades": 17022,
+              "wins": 3819,
+              "meanGrossBps": -0.5376524718297563,
+              "meanNetBps": -30.53783407437246,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6668121946148322,
+              "slippageFractionOfInitial": 0.3333108645090517,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8553,
+                  "wins": 1921,
+                  "netSum": -25.99782265080114
+                },
+                "short": {
+                  "trades": 8469,
+                  "wins": 1898,
+                  "netSum": -25.98367851059544
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "824f0f4838e860a49b702a60e6b615d1a8721b1326d7e80e8aba495b663d4e32",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "speed",
+        "version": "v3",
+        "baseline": {
+          "events": 30015,
+          "warmupExcluded": 69,
+          "edgeExcluded": 2,
+          "eligible": 29944,
+          "early": 1433,
+          "onPivot": 3329,
+          "late": 3954,
+          "redundant": 4110,
+          "outsidePivot": 17118,
+          "pivots": 19677,
+          "missed": 10961,
+          "boundaryPivots": 0,
+          "matched": 8716,
+          "matchPct": 29.107667646273043,
+          "coveragePct": 44.29537022920161
+        },
+        "candidate": {
+          "events": 26063,
+          "warmupExcluded": 58,
+          "edgeExcluded": 2,
+          "eligible": 26003,
+          "early": 1346,
+          "onPivot": 3303,
+          "late": 3978,
+          "redundant": 2669,
+          "outsidePivot": 14707,
+          "pivots": 19677,
+          "missed": 11050,
+          "boundaryPivots": 0,
+          "matched": 8627,
+          "matchPct": 33.176941122178214,
+          "coveragePct": 43.84306550795345
+        },
+        "delta": {
+          "matchPctPoints": 4.06927347590517,
+          "coveragePctPoints": -0.45230472124816146,
+          "matched": -89,
+          "late": 24,
+          "redundant": -1441,
+          "missed": 89
+        },
+        "warningStats": null,
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 6911,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -0.5130504758309866,
+              "realizedReturnPct": -74.01848524796408,
+              "markedReturnPct": -74.01848524796408,
+              "maxCloseDrawdownPct": 81.85773964896636,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 3462,
+                  "netSum": -0.4109246956977581
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 3449,
+                  "netSum": -0.4643394160699058
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 5197,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -15.513062253277269,
+              "realizedReturnPct": -99.99999999980432,
+              "markedReturnPct": -99.99999999980432,
+              "maxCloseDrawdownPct": 99.99999999984557,
+              "feesFractionOfInitial": 0.6302430650996217,
+              "slippageFractionOfInitial": 0.31505167264840545,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 2607,
+                  "netSum": -13.27279835395358
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 2590,
+                  "netSum": -13.192485850137382
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 29946,
+              "conflicts": 0,
+              "ignored": 12886,
+              "reversals": 11153,
+              "timeExits": 5907,
+              "trades": 17060,
+              "wins": 3832,
+              "meanGrossBps": -0.5130504758309866,
+              "meanNetBps": -30.5130387157745,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6580402332157438,
+              "slippageFractionOfInitial": 0.32891550846022893,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8577,
+                  "wins": 1927,
+                  "netSum": -26.128244391919708
+                },
+                "short": {
+                  "trades": 8483,
+                  "wins": 1905,
+                  "netSum": -25.926999657191388
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 26005,
+              "conflicts": 0,
+              "ignored": 8973,
+              "reversals": 11134,
+              "timeExits": 5898,
+              "trades": 17032,
+              "wins": 6899,
+              "meanGrossBps": -0.5482176476443241,
+              "meanNetBps": -0.5482176476443241,
+              "realizedReturnPct": -75.44634218707355,
+              "markedReturnPct": -75.44634218707355,
+              "maxCloseDrawdownPct": 82.85477744990226,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8564,
+                  "wins": 3457,
+                  "netSum": -0.3941956542072898
+                },
+                "short": {
+                  "trades": 8468,
+                  "wins": 3442,
+                  "netSum": -0.539528643260523
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 26005,
+              "conflicts": 0,
+              "ignored": 8973,
+              "reversals": 11134,
+              "timeExits": 5898,
+              "trades": 17032,
+              "wins": 5186,
+              "meanGrossBps": -0.5482176476443241,
+              "meanNetBps": -15.54828298342296,
+              "realizedReturnPct": -99.99999999980717,
+              "markedReturnPct": -99.99999999980717,
+              "maxCloseDrawdownPct": 99.99999999984782,
+              "feesFractionOfInitial": 0.6314461914603073,
+              "slippageFractionOfInitial": 0.3156564559916553,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8564,
+                  "wins": 2603,
+                  "netSum": -13.236590909014328
+                },
+                "short": {
+                  "trades": 8468,
+                  "wins": 2583,
+                  "netSum": -13.245244668351596
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 26005,
+              "conflicts": 0,
+              "ignored": 8973,
+              "reversals": 11134,
+              "timeExits": 5898,
+              "trades": 17032,
+              "wins": 3823,
+              "meanGrossBps": -0.5482176476443241,
+              "meanNetBps": -30.54831208202637,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6594336256490926,
+              "slippageFractionOfInitial": 0.329616228511648,
+              "openAtEnd": false,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8564,
+                  "wins": 1923,
+                  "netSum": -26.07256827368606
+                },
+                "short": {
+                  "trades": 8468,
+                  "wins": 1900,
+                  "netSum": -25.957316864421045
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "f1180d1a1f01878facb3f2cbaaa425bc861b4f83431043f088e04dab2ed9283e",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "cipher",
+        "version": "v2",
+        "baseline": {
+          "events": 26807,
+          "warmupExcluded": 71,
+          "edgeExcluded": 4,
+          "eligible": 26732,
+          "early": 1488,
+          "onPivot": 330,
+          "late": 11121,
+          "redundant": 1014,
+          "outsidePivot": 12779,
+          "pivots": 19677,
+          "missed": 6738,
+          "boundaryPivots": 0,
+          "matched": 12939,
+          "matchPct": 48.402663474487504,
+          "coveragePct": 65.75697514865071
+        },
+        "candidate": {
+          "events": 29928,
+          "warmupExcluded": 82,
+          "edgeExcluded": 9,
+          "eligible": 29837,
+          "early": 1526,
+          "onPivot": 623,
+          "late": 12465,
+          "redundant": 1374,
+          "outsidePivot": 13849,
+          "pivots": 19677,
+          "missed": 5063,
+          "boundaryPivots": 0,
+          "matched": 14614,
+          "matchPct": 48.97945503904548,
+          "coveragePct": 74.26945164405143
+        },
+        "delta": {
+          "matchPctPoints": 0.5767915645579791,
+          "coveragePctPoints": 8.512476495400719,
+          "matched": 1675,
+          "late": 1344,
+          "redundant": 360,
+          "missed": -1675
+        },
+        "warningStats": {
+          "tested": 14085,
+          "confirmed": 10965,
+          "unresolved": 1
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 9244,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": 0.1276554611576379,
+              "realizedReturnPct": -20.181283032868336,
+              "markedReturnPct": -20.42764070690065,
+              "maxCloseDrawdownPct": 56.43097799791168,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 4711,
+                  "netSum": 0.4394213612417576
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 4533,
+                  "netSum": -0.0981344858368083
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 6312,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": -14.872546636961955,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6538936495216955,
+              "slippageFractionOfInitial": 0.3269016545857609,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 3206,
+                  "netSum": -19.606506523221356
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 3106,
+                  "netSum": -20.15524691069648
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 4684,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": -29.87275454498367,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6813438855418767,
+              "slippageFractionOfInitial": 0.3406082155003617,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 2384,
+                  "netSum": -39.64241634291668
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 2300,
+                  "netSum": -40.222392933097964
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 29845,
+              "conflicts": 0,
+              "ignored": 2732,
+              "reversals": 23878,
+              "timeExits": 3234,
+              "trades": 27112,
+              "wins": 9655,
+              "meanGrossBps": 0.08817096864080054,
+              "meanNetBps": 0.08817096864080054,
+              "realizedReturnPct": -27.918674439808555,
+              "markedReturnPct": -28.141150926288383,
+              "maxCloseDrawdownPct": 62.97266975149663,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13548,
+                  "wins": 4925,
+                  "netSum": 0.586057765193734
+                },
+                "short": {
+                  "trades": 13564,
+                  "wins": 4730,
+                  "netSum": -0.3470086350147939
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 29845,
+              "conflicts": 0,
+              "ignored": 2732,
+              "reversals": 23878,
+              "timeExits": 3234,
+              "trades": 27112,
+              "wins": 6275,
+              "meanGrossBps": 0.08817096864080054,
+              "meanNetBps": -14.91217630142272,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.5543140066280603,
+              "slippageFractionOfInitial": 0.27710983896975755,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13548,
+                  "wins": 3204,
+                  "netSum": -19.731448842663028
+                },
+                "short": {
+                  "trades": 13564,
+                  "wins": 3071,
+                  "netSum": -20.698443545754326
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 29845,
+              "conflicts": 0,
+              "ignored": 2732,
+              "reversals": 23878,
+              "timeExits": 3234,
+              "trades": 27112,
+              "wins": 4521,
+              "meanGrossBps": 0.08817096864080054,
+              "meanNetBps": -29.912533556637335,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.5674046197817886,
+              "slippageFractionOfInitial": 0.2836238051819092,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13548,
+                  "wins": 2309,
+                  "netSum": -40.03880162761
+                },
+                "short": {
+                  "trades": 13564,
+                  "wins": 2212,
+                  "netSum": -41.060059351146016
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "780ce9bd9793edcffc6e81685d838bfa5858296f96eacce37821d42db5793c72",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "cipher",
+        "version": "v3",
+        "baseline": {
+          "events": 26807,
+          "warmupExcluded": 71,
+          "edgeExcluded": 4,
+          "eligible": 26732,
+          "early": 1488,
+          "onPivot": 330,
+          "late": 11121,
+          "redundant": 1014,
+          "outsidePivot": 12779,
+          "pivots": 19677,
+          "missed": 6738,
+          "boundaryPivots": 0,
+          "matched": 12939,
+          "matchPct": 48.402663474487504,
+          "coveragePct": 65.75697514865071
+        },
+        "candidate": {
+          "events": 28959,
+          "warmupExcluded": 79,
+          "edgeExcluded": 8,
+          "eligible": 28872,
+          "early": 1497,
+          "onPivot": 516,
+          "late": 12207,
+          "redundant": 1239,
+          "outsidePivot": 13413,
+          "pivots": 19677,
+          "missed": 5457,
+          "boundaryPivots": 0,
+          "matched": 14220,
+          "matchPct": 49.251870324189525,
+          "coveragePct": 72.2671138893124
+        },
+        "delta": {
+          "matchPctPoints": 0.8492068497020213,
+          "coveragePctPoints": 6.510138740661688,
+          "matched": 1281,
+          "late": 1086,
+          "redundant": 225,
+          "missed": -1281
+        },
+        "warningStats": {
+          "tested": 10413,
+          "confirmed": 8262,
+          "unresolved": 1
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 9244,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": 0.1276554611576379,
+              "realizedReturnPct": -20.181283032868336,
+              "markedReturnPct": -20.42764070690065,
+              "maxCloseDrawdownPct": 56.43097799791168,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 4711,
+                  "netSum": 0.4394213612417576
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 4533,
+                  "netSum": -0.0981344858368083
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 6312,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": -14.872546636961955,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6538936495216955,
+              "slippageFractionOfInitial": 0.3269016545857609,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 3206,
+                  "netSum": -19.606506523221356
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 3106,
+                  "netSum": -20.15524691069648
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 26736,
+              "conflicts": 0,
+              "ignored": 0,
+              "reversals": 23415,
+              "timeExits": 3320,
+              "trades": 26735,
+              "wins": 4684,
+              "meanGrossBps": 0.1276554611576379,
+              "meanNetBps": -29.87275454498367,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6813438855418767,
+              "slippageFractionOfInitial": 0.3406082155003617,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13367,
+                  "wins": 2384,
+                  "netSum": -39.64241634291668
+                },
+                "short": {
+                  "trades": 13368,
+                  "wins": 2300,
+                  "netSum": -40.222392933097964
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 28879,
+              "conflicts": 0,
+              "ignored": 1870,
+              "reversals": 23752,
+              "timeExits": 3256,
+              "trades": 27008,
+              "wins": 9600,
+              "meanGrossBps": 0.10015295783997663,
+              "meanNetBps": 0.10015295783997663,
+              "realizedReturnPct": -25.474416913122198,
+              "markedReturnPct": -25.704437514840784,
+              "maxCloseDrawdownPct": 65.1756198873898,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13494,
+                  "wins": 4873,
+                  "netSum": 0.521173428492016
+                },
+                "short": {
+                  "trades": 13514,
+                  "wins": 4727,
+                  "netSum": -0.2506803199578064
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 28879,
+              "conflicts": 0,
+              "ignored": 1870,
+              "reversals": 23752,
+              "timeExits": 3256,
+              "trades": 27008,
+              "wins": 6351,
+              "meanGrossBps": 0.10015295783997663,
+              "meanNetBps": -14.900136506166286,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.5165901238574211,
+              "slippageFractionOfInitial": 0.2582402506055142,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13494,
+                  "wins": 3222,
+                  "netSum": -19.715288564292376
+                },
+                "short": {
+                  "trades": 13514,
+                  "wins": 3129,
+                  "netSum": -20.52700011156145
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 28879,
+              "conflicts": 0,
+              "ignored": 1870,
+              "reversals": 23752,
+              "timeExits": 3256,
+              "trades": 27008,
+              "wins": 4617,
+              "meanGrossBps": 0.10015295783997663,
+              "meanNetBps": -29.90043707413021,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.5391673489364047,
+              "slippageFractionOfInitial": 0.2694949729703542,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 13494,
+                  "wins": 2354,
+                  "netSum": -39.94163725243635
+                },
+                "short": {
+                  "trades": 13514,
+                  "wins": 2263,
+                  "netSum": -40.81346319737529
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "af65b78752dcf68d96a027402792ad46b4a4cff346af63e5901ea1b7140d8ebd",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      },
+      {
+        "symbol": "BTCUSDT",
+        "timeframe": "15m",
+        "channel": "frank_divergence",
+        "version": "v3",
+        "baseline": {
+          "events": 26186,
+          "warmupExcluded": 59,
+          "edgeExcluded": 7,
+          "eligible": 26120,
+          "early": 2135,
+          "onPivot": 0,
+          "late": 10002,
+          "redundant": 1366,
+          "outsidePivot": 12617,
+          "pivots": 19677,
+          "missed": 7540,
+          "boundaryPivots": 0,
+          "matched": 12137,
+          "matchPct": 46.46630934150077,
+          "coveragePct": 61.68115058189765
+        },
+        "candidate": {
+          "events": 23515,
+          "warmupExcluded": 54,
+          "edgeExcluded": 5,
+          "eligible": 23456,
+          "early": 1599,
+          "onPivot": 0,
+          "late": 8385,
+          "redundant": 1292,
+          "outsidePivot": 12180,
+          "pivots": 19677,
+          "missed": 9693,
+          "boundaryPivots": 0,
+          "matched": 9984,
+          "matchPct": 42.56480218281037,
+          "coveragePct": 50.73944198810794
+        },
+        "delta": {
+          "matchPctPoints": -3.9015071586904,
+          "coveragePctPoints": -10.941708593789706,
+          "matched": -2153,
+          "late": -1617,
+          "redundant": -74,
+          "missed": 2153
+        },
+        "warningStats": {
+          "tested": 23514,
+          "confirmed": 20249,
+          "unresolved": 1
+        },
+        "simulations": {
+          "baseline": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 26127,
+              "conflicts": 250,
+              "ignored": 5794,
+              "reversals": 13942,
+              "timeExits": 5890,
+              "trades": 19832,
+              "wins": 9065,
+              "meanGrossBps": -0.30232602701264927,
+              "meanNetBps": -0.30232602701264927,
+              "realizedReturnPct": -66.13540471869183,
+              "markedReturnPct": -66.11055758529645,
+              "maxCloseDrawdownPct": 78.23999505878282,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 9908,
+                  "wins": 4567,
+                  "netSum": 0.12302971017510952
+                },
+                "short": {
+                  "trades": 9924,
+                  "wins": 4498,
+                  "netSum": -0.7226026869465942
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 26127,
+              "conflicts": 250,
+              "ignored": 5794,
+              "reversals": 13942,
+              "timeExits": 5890,
+              "trades": 19832,
+              "wins": 5567,
+              "meanGrossBps": -0.30232602701264927,
+              "meanNetBps": -15.302756501280395,
+              "realizedReturnPct": -99.99999999999602,
+              "markedReturnPct": -99.99999999999602,
+              "maxCloseDrawdownPct": 99.9999999999962,
+              "feesFractionOfInitial": 0.5222398032649413,
+              "slippageFractionOfInitial": 0.2611082554858522,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 9908,
+                  "wins": 2808,
+                  "netSum": -14.73537870205378
+                },
+                "short": {
+                  "trades": 9924,
+                  "wins": 2759,
+                  "netSum": -15.613047991285516
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 26127,
+              "conflicts": 250,
+              "ignored": 5794,
+              "reversals": 13942,
+              "timeExits": 5890,
+              "trades": 19832,
+              "wins": 3711,
+              "meanGrossBps": -0.30232602701264927,
+              "meanNetBps": -30.303198878361894,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.5847146708978372,
+              "slippageFractionOfInitial": 0.29234373183467677,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 9908,
+                  "wins": 1861,
+                  "netSum": -29.586361592078195
+                },
+                "short": {
+                  "trades": 9924,
+                  "wins": 1850,
+                  "netSum": -30.510942423488984
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ],
+          "candidate": [
+            {
+              "cost": "zero",
+              "eligibleEvents": 23460,
+              "conflicts": 0,
+              "ignored": 6057,
+              "reversals": 11115,
+              "timeExits": 6287,
+              "trades": 17402,
+              "wins": 8015,
+              "meanGrossBps": 0.06656423166986654,
+              "meanNetBps": 0.06656423166986654,
+              "realizedReturnPct": -28.491956771493232,
+              "markedReturnPct": -28.71266384213722,
+              "maxCloseDrawdownPct": 64.60009809826856,
+              "feesFractionOfInitial": 0,
+              "slippageFractionOfInitial": 0,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8761,
+                  "wins": 4103,
+                  "netSum": 0.42592743909622155
+                },
+                "short": {
+                  "trades": 8641,
+                  "wins": 3912,
+                  "netSum": -0.3100923631443136
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "base",
+              "eligibleEvents": 23460,
+              "conflicts": 0,
+              "ignored": 6057,
+              "reversals": 11115,
+              "timeExits": 6287,
+              "trades": 17402,
+              "wins": 5154,
+              "meanGrossBps": 0.06656423166986654,
+              "meanNetBps": -14.933833773081693,
+              "realizedReturnPct": -99.99999999967741,
+              "markedReturnPct": -99.99999999967889,
+              "maxCloseDrawdownPct": 99.99999999970119,
+              "feesFractionOfInitial": 0.541341830045449,
+              "slippageFractionOfInitial": 0.2706612775679993,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8761,
+                  "wins": 2655,
+                  "netSum": -12.712713774798997
+                },
+                "short": {
+                  "trades": 8641,
+                  "wins": 2499,
+                  "netSum": -13.275143757117979
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            },
+            {
+              "cost": "stress",
+              "eligibleEvents": 23460,
+              "conflicts": 0,
+              "ignored": 6057,
+              "reversals": 11115,
+              "timeExits": 6287,
+              "trades": 17402,
+              "wins": 3445,
+              "meanGrossBps": 0.06656423166986654,
+              "meanNetBps": -29.93418563493175,
+              "realizedReturnPct": -100,
+              "markedReturnPct": -100,
+              "maxCloseDrawdownPct": 100,
+              "feesFractionOfInitial": 0.6008965764714348,
+              "slippageFractionOfInitial": 0.30042657507303067,
+              "openAtEnd": true,
+              "insolvent": false,
+              "sides": {
+                "long": {
+                  "trades": 8761,
+                  "wins": 1797,
+                  "netSum": -25.84478884467543
+                },
+                "short": {
+                  "trades": 8641,
+                  "wins": 1648,
+                  "netSum": -26.24668099723287
+                }
+              },
+              "sampleStatus": "MIN_SAMPLE_MET"
+            }
+          ]
+        },
+        "candidateEventSha256": "1029b155d77c906d726fc2dc3ed737d4347e5f59eb87c8ab8a3c171b285cae34",
+        "readOnly": true,
+        "noSelection": true,
+        "noPromotion": true
+      }
+    ],
+    "generatedAtUtc": "2026-12-07T09:43:19.769592427Z",
+    "sourceApiCommit": "c0ddb354c871d15260072c7809bdaa83c4a9a96d",
+    "sourceRenderDeployment": "dep-dcb7v1rtqb8s738sqvgg",
+    "usagePolicy": "DESCRIPTIVE_ONLY_NOT_FOR_CANDIDATE_SELECTION_OR_TRAINING"
+  }
+]
