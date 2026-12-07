@@ -30,8 +30,10 @@ export function createComparison({bars,priceStep,intervalMs}){
  }};
 }
 export async function runCandidatePilot(pool,timeframe){
- need(['1d','15m'].includes(timeframe),'CANDIDATE_SCOPE');
- const c=campaignCases().find(x=>x.symbol==='BTCUSDT'&&x.timeframe===timeframe),e=manifest.cases.find(x=>x.symbol===c.symbol&&x.timeframe===timeframe);
+ need(['1d','15m'].includes(timeframe),'CANDIDATE_SCOPE');return runCandidateCase(pool,'BTCUSDT',timeframe);
+}
+export async function runCandidateCase(pool,symbol,timeframe){
+ const c=campaignCases().find(x=>x.symbol===symbol&&x.timeframe===timeframe);need(c,'CANDIDATE_CASE_SCOPE');const e=manifest.cases.find(x=>x.symbol===c.symbol&&x.timeframe===timeframe);
  need(c&&e,'CANDIDATE_MANIFEST');const client=await pool.connect();
  try{
   guard();await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
@@ -44,7 +46,7 @@ export async function runCandidatePilot(pool,timeframe){
     need(x.time===cursor,'CANDIDATE_CURSOR');seq.update(r.fingerprint+'\n');f.consume(x);cursor+=intervalMs;n++;
   }}
   guard();const sourceSequenceSha256=seq.digest('hex');need(n===c.bars&&cursor===c.endMs&&sourceSequenceSha256===e.sourceSequenceSha256,'CANDIDATE_SOURCE_PARITY');
-  const result={status:'BINANCE_FROZEN_CANDIDATE_PILOT_VERIFIED',spec:SPEC,symbol:c.symbol,timeframe,startMs:c.startMs,endMs:c.endMs,baselineReportSha256:e.reportSha256,sourceSequenceSha256,precision:b.precision,...f.finish(b),readOnly:true,paidCalls:0,noTrainingExport:true,noTuning:true,noSelection:true,noPromotion:true,noTrading:true,limitations:'Prior frozen candidates, same historical candles and pivot definition, descriptive only; simulated isolated 1x accounts, next-open fills, fixed 12-bar exits, hypothetical fees/slippage, no funding or live fills. No independent validation claim.'};
+  const result={status:'BINANCE_FROZEN_CANDIDATE_PILOT_VERIFIED',spec:(c.symbol==='BTCUSDT'&&['1d','15m'].includes(timeframe)?SPEC:{...SPEC,protocol:'CJ_FROZEN_CANDIDATE_COMPARISON_CAMPAIGN_V1_20261207',scope:'75 frozen Binance pairs; descriptive historical only'}),symbol:c.symbol,timeframe,startMs:c.startMs,endMs:c.endMs,baselineReportSha256:e.reportSha256,sourceSequenceSha256,precision:b.precision,...f.finish(b),readOnly:true,paidCalls:0,noTrainingExport:true,noTuning:true,noSelection:true,noPromotion:true,noTrading:true,limitations:'Prior frozen candidates, same historical candles and pivot definition, descriptive only; simulated isolated 1x accounts, next-open fills, fixed 12-bar exits, hypothetical fees/slippage, no funding or live fills. No independent validation claim.'};
   await client.query('COMMIT');return {...result,reportSha256:sha(JSON.stringify(result))};
  }catch(e){try{await client.query('ROLLBACK')}catch{}throw e;}finally{client.release();}
 }
