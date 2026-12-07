@@ -31,19 +31,19 @@ function metrics(bars,atr,idx,pivots,signals,start,end){
  const eligible=sum('eligible'),matched=sum('early')+sum('on')+sum('late'),p=sum('pivots');
  return {events:sum('events'),eligible,matched,pivots:p,precisionPct:eligible?100*matched/eligible:null,coveragePct:p?100*matched/p:null,early:sum('early'),on:sum('on'),late:sum('late'),redundant:sum('redundant'),missed:sum('missed'),bySide};
 }
-export function evaluateTraining(bars,priceStep,intervalMs,archived){
- need(bars.length===PLAN.trainingBars&&Number.isFinite(priceStep)&&priceStep>0,'TRAINING_SCOPE');
+export function evaluateTraining(bars,priceStep,intervalMs,archived,plan=PLAN){
+ need(bars.length===plan.trainingBars&&Number.isInteger(plan.warmup)&&plan.warmup>=150&&plan.warmup+30<bars.length&&Number.isFinite(priceStep)&&priceStep>0,'TRAINING_SCOPE');
  const config={priceStep,intervalMs},all=collect(bars,config);
  for(const c of [...channels,'frank_cross']){
   const expected=archived[c]?.signals?.filter(e=>e.time<=bars.at(-1).time);
   need(Array.isArray(expected)&&JSON.stringify(expected)===JSON.stringify(all.events[c+'|original']),'ARCHIVE_ORIGINAL_PARITY_'+c.toUpperCase());
  }
- for(const cut of [1022,2044]){
+ for(const cut of [Math.floor(bars.length/3),Math.floor(bars.length*2/3)]){
   const p=collect(bars.slice(0,cut),config),end=bars[cut-1].time;
   for(const [key,events] of Object.entries(p.events))need(JSON.stringify(events)===JSON.stringify(all.events[key].filter(e=>e.time<=end)),'PREFIX_EVENT_PARITY');
   for(const [key,events] of Object.entries(p.alerts))need(JSON.stringify(events)===JSON.stringify(all.alerts[key].filter(e=>e.time<=end)),'PREFIX_ALERT_PARITY');
  }
- const atr=atr14(bars),idx=new Map(bars.map((b,i)=>[b.time,i])),start=PLAN.warmup,end=bars.length,pivots=findPivots(bars,atr,start,end);
+ const atr=atr14(bars),idx=new Map(bars.map((b,i)=>[b.time,i])),start=plan.warmup,end=bars.length,pivots=findPivots(bars,atr,start,end);
  function study(k){
   const signals=all.events[k],perBar=new Map();
   for(const e of signals){if(!perBar.has(e.time))perBar.set(e.time,[]);perBar.get(e.time).push(e);}
