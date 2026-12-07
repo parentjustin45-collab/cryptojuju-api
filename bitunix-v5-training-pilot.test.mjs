@@ -5,7 +5,7 @@ import {createFrozenStream} from './vendor/cryptojuju-charts/backtest/agents/ren
 test('V5 training pilot uses exactly 70% and verifies original and confirmed channels',()=>{
  let prev=100,s=17;const rnd=()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296;};
  const intervalMs=14400000,priceStep=.001;
- const bars=Array.from({length:PLAN.trainingBars},(_,i)=>{const open=prev,close=open*(1+.008*Math.sin(i/11)+.02*(rnd()-.5));prev=close;return {time:(100000+i)*intervalMs,open,close,high:Math.max(open,close)*1.01,low:Math.min(open,close)*.99,volume:100+Math.floor(rnd()*900)+(i%11===0?3000:0)};});
+ const bars=Array.from({length:PLAN.trainingBars},(_,i)=>{const open=prev,close=100+4*Math.sin(i*Math.PI/10)+.1*rnd();prev=close;return {time:(100000+i)*intervalMs,open,close,high:Math.max(open,close)+.02+.01*rnd(),low:Math.min(open,close)-.02-.01*rnd(),volume:100+Math.floor(rnd()*900)+(i%11===0?3000:0)};});
  const f=createFrozenStream({priceStep,intervalMs}),channels=['vector','momentum','speed','cipher','frank_divergence','frank_cross'],archive=Object.fromEntries(channels.map(k=>[k,{signals:[]}]));
  for(const b of bars){const e=f.consume(b);for(const c of channels)archive[c].signals.push(...e[c+'|original']);}f.finish();
  const r=evaluateTraining(bars,priceStep,intervalMs,archive);
