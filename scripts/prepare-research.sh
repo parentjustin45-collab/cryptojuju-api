@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 # Pin the exact audited development commit, never follow the moving branch at startup.
-CHARTS_COMMIT="ee1a89d47c58b034ed1bf709875870371e9bbca0"
+CHARTS_COMMIT="ec8708a470f335d49286bf1edcd9ccde19ce68b5"
 REPO_URL="https://github.com/parentjustin45-collab/Cryptojuju-charts.git"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TARGET="$ROOT/vendor/cryptojuju-charts"
@@ -181,3 +181,7 @@ node --test "$TARGET/backtest/agents/render/pg-performance-observation.test.mjs"
 
 node --check "$TARGET/backtest/agents/render/bitunix-cohort3-plan.mjs"
 node --check "$TARGET/backtest/agents/render/bitunix-cohort3-integration.mjs"
+
+# Isolated V5 integration and bounded training-pilot admission, no live DB in build.
+node "$TARGET/backtest/agents/render/experimental-generation-v5.integration.test.mjs"
+node --test "$ROOT/bitunix-v5-training-pilot.test.mjs"
