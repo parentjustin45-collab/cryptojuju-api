@@ -7,6 +7,8 @@ import {startCombinedServer,createIntegratedApp} from './vendor/cryptojuju-chart
 import {registerLegacyImport} from './legacy-import.mjs';
 import express from 'express';
 import pg from 'pg';
+import {main as startResearch} from './vendor/cryptojuju-charts/backtest/agents/render/supervisor.mjs';
+import {runCandidateCampaign} from './binance-candidate-campaign.mjs';
 import {createReviewIngress} from './call-review-ingress.mjs';
 import {forceInactive,stageApprovedSequence} from './segmented-pilot-inactive.mjs';
 import {runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
@@ -64,7 +66,10 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_ETH_DAILY_CLOSURE '+JSON.stringify(result));
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
-    return originalStart();
+    return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
+      try{console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(await runCandidateCampaign(db,{approved:true})));}
+      catch(e){console.error('CJ_BINANCE_CANDIDATE_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'CAMPAIGN_BLOCKED'));}
+    }})});
   };
   return combined;
 }});
@@ -115,18 +120,4 @@ if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
 }
 
 
-// Approved Dec 7: frozen comparative pilot, private log output only.
-// Existing original reports and historical market data remain immutable.
-if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
- let comparisonPool;
- try{
-  const {runCandidatePilot}=await import('./binance-frozen-candidate-pilot.mjs');
-  comparisonPool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,statement_timeout:10000,options:'-c default_transaction_read_only=on',application_name:'cj_frozen_candidate_pilot'});
-  // Daily receipt already archived; approved long BTC 15m pilot only.
-  const r=await runCandidatePilot(comparisonPool,'15m');
-  const {comparisons,...receipt}=r;
-  for(const x of comparisons)console.log('CJ_BINANCE_CANDIDATE_COMPARISON '+JSON.stringify({symbol:r.symbol,timeframe:r.timeframe,...x,readOnly:true,noSelection:true,noPromotion:true}));
-  console.log('CJ_BINANCE_CANDIDATE_PILOT_COMPLETE '+JSON.stringify({...receipt,candidateCount:comparisons.length}));
- }catch(e){console.error('CJ_BINANCE_CANDIDATE_PILOT_BLOCKED '+(/^[A-Za-z0-9_]+$/.test(e?.message??'')?e.message:'PILOT_FAILED'));}
- finally{if(comparisonPool)try{await comparisonPool.end();}catch{/* no credentials */}}
-}
+// Completed BTC pilots are imported by the bounded campaign. No startup replay.
