@@ -185,3 +185,6 @@ node --check "$TARGET/backtest/agents/render/bitunix-cohort3-integration.mjs"
 # Isolated V5 integration and bounded training-pilot admission, no live DB in build.
 node "$TARGET/backtest/agents/render/experimental-generation-v5.integration.test.mjs"
 node --test "$ROOT/bitunix-v5-training-pilot.test.mjs"
+
+node --check "$ROOT/bitunix-v5-training-campaign.mjs"
+node --test "$ROOT/bitunix-v5-training-campaign.test.mjs"
