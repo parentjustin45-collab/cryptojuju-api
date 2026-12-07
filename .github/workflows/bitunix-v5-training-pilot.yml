@@ -1,0 +1,19 @@
+name: BTC 4h V5 training pilot admission
+on:
+  push:
+    branches: ['research/bitunix-v5-pilot-2026-12-07']
+permissions:
+  contents: read
+jobs:
+  admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - run: node --check bitunix-v5-training-pilot.mjs
