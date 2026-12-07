@@ -69,7 +69,18 @@ await startCombinedServer({createApp:async()=>{
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
-          try{const {runV5TrainingCampaign}=await import('./bitunix-v5-training-campaign.mjs');console.log('CJ_BITUNIX_V5_CAMPAIGN '+JSON.stringify(await runV5TrainingCampaign(db,{approved:true})));}
+          try{const {runV5TrainingCampaign}=await import('./bitunix-v5-training-campaign.mjs');
+            const {runV5Expansion}=await import('./v5-cross-exchange-expansion.mjs');
+            const train=async()=>{const r=await runV5TrainingCampaign(db,{approved:true});console.log('CJ_BITUNIX_V5_CAMPAIGN '+JSON.stringify(r));return r;};
+            const expand=async()=>{const r=await runV5Expansion(db,{approved:true});console.log('CJ_V5_CROSS_EXCHANGE '+JSON.stringify(r));return r;};
+            // Alternate existing idle slots. Never process two new cases in one slot.
+            // Binance is first in expansion order. After one campaign is terminal,
+            // the other gets every available slot.
+            if(new Date().getUTCMinutes()%20<10){
+              const r=await expand();if(['V5_EXPANSION_COMPLETE','V5_EXPANSION_BLOCKED'].includes(r.status))await train();
+            }else{
+              const r=await train();if(['V5_TRAINING_CAMPAIGN_COMPLETE','V5_TRAINING_CAMPAIGN_BLOCKED'].includes(r.status))await expand();
+            }}
           catch(e){console.error('CJ_BITUNIX_V5_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V5_PILOT_BLOCKED'));}
         }}
       catch(e){console.error('CJ_BINANCE_CANDIDATE_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'CAMPAIGN_BLOCKED'));}
