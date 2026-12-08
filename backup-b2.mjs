@@ -11,7 +11,13 @@ export async function authorize(env=process.env,fetchImpl=fetch){
  const r=await json(fetchImpl,'https://api.backblazeb2.com/b2api/v4/b2_authorize_account',{headers:{Authorization:'Basic '+Buffer.from(env.B2_KEY_ID+':'+env.B2_APPLICATION_KEY).toString('base64')}}).catch(e=>{throw Error(/^B2_HTTP_\d+$/.test(e.message)?e.message.replace('B2_HTTP_','B2_AUTH_HTTP_'):'B2_AUTH_FAILED');});
  const a=r.apiInfo?.storageApi,c=a?.allowed?.capabilities,b=a?.allowed?.buckets;
  need(Array.isArray(b)&&b.length===1&&b[0].id===BUCKET_ID&&b[0].name===BUCKET,'B2_KEY_SCOPE');
- need(Array.isArray(c)&&c.includes('writeFiles')&&!c.some(x=>['writeKeys','deleteKeys','writeBuckets','deleteBuckets','bypassGovernance','writeBucketRetentions','writeBucketEncryption'].includes(x)),'B2_KEY_PRIVILEGE');
+ const deny=['writeKeys','deleteKeys','writeBuckets','deleteBuckets','bypassGovernance','writeBucketRetentions','writeBucketEncryption'];
+ // Only capability names from the authorization response, never any secrets,
+ // bucket identifiers, prefixes, URLs, response bodies or authorization tokens.
+ const capabilities=Array.isArray(c)?c.filter(x=>typeof x==='string'&&/^[a-z][a-zA-Z]{0,63}$/.test(x)).slice(0,64):[];
+ const diagnostic={status:'B2_PERMISSION_DIAGNOSTIC',capabilities,writeFiles:capabilities.includes('writeFiles'),deniedCapabilities:capabilities.filter(x=>deny.includes(x)),validCapabilityList:Array.isArray(c)&&capabilities.length===c.length};
+ console.log('CJ_BACKUP_PERMISSIONS '+JSON.stringify(diagnostic));
+ need(diagnostic.validCapabilityList&&diagnostic.writeFiles&&diagnostic.deniedCapabilities.length===0,'B2_KEY_PRIVILEGE');
  need(a.s3ApiUrl?.replace(/\/$/,'')===ENDPOINT&&typeof r.authorizationToken==='string'&&r.authorizationToken.length>0,'B2_REGION_MISMATCH');
  const prefix=a.allowed.namePrefix??'';need('cryptojuju/'.startsWith(prefix),'B2_PREFIX_SCOPE');
  const api=async(op,body)=>json(fetchImpl,safeUrl(a.apiUrl).replace(/\/$/,'')+'/b2api/v4/'+op,{method:'POST',headers:{Authorization:r.authorizationToken,'Content-Type':'application/json'},body:JSON.stringify(body)});
