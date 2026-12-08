@@ -1,0 +1,17 @@
+name: Backup Guardian admission
+on:
+  push:
+    branches: ['research/backup-guardian-2026-12-08']
+permissions:
+  contents: read
+jobs:
+  admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backup-b2.test.mjs
+      - run: node --check server-render-ai.mjs
