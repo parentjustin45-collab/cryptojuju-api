@@ -4,7 +4,7 @@ export const BUCKET='cryptojuju-charts-backup',BUCKET_ID='650cb376fceb5f08a72305
 export const hash=(algo,b)=>createHash(algo).update(b).digest('hex');
 const need=(v,m)=>{if(!v)throw Error(m)};
 function safeUrl(value){const u=new URL(value);need(u.protocol==='https:'&&u.hostname.endsWith('.backblazeb2.com')&&!u.username&&!u.password&&!u.port,'B2_UNTRUSTED_URL');return u.href;}
-async function json(fetchImpl,url,options){const r=await fetchImpl(safeUrl(url),{...options,redirect:'error',signal:AbortSignal.timeout(120000)});need(r.ok,'B2_HTTP_'+r.status);return r.json();}
+export async function json(fetchImpl,url,options){const r=await fetchImpl(safeUrl(url),{...options,redirect:'error',signal:AbortSignal.timeout(120000)});need(r.ok,'B2_HTTP_'+r.status);return r.json();}
 export async function authorize(env=process.env,fetchImpl=fetch){
  need(env.B2_BUCKET_NAME===BUCKET&&env.B2_ENDPOINT?.replace(/\/$/,'')===ENDPOINT,'B2_DESTINATION_MISMATCH');
  need(typeof env.B2_KEY_ID==='string'&&env.B2_KEY_ID.length>0&&typeof env.B2_APPLICATION_KEY==='string'&&env.B2_APPLICATION_KEY.length>0,'B2_KEYS_MISSING');
