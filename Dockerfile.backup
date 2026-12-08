@@ -1,0 +1,6 @@
+FROM postgres:18-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY backup-b2.mjs backup-guardian.mjs ./
+USER postgres
+ENTRYPOINT ["node","/app/backup-guardian.mjs"]
