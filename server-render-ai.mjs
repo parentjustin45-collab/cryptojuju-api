@@ -136,3 +136,9 @@ if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
 
 
 // Completed BTC pilots are imported by the bounded campaign. No startup replay.
+
+// Approved synthetic B2 connection test only. No database contents are transferred.
+if(['B2_KEY_ID','B2_APPLICATION_KEY','B2_BUCKET_NAME','B2_ENDPOINT'].every(k=>Boolean(process.env[k]))){
+  try{const {runProbe}=await import('./backup-b2.mjs');const result=await runProbe();console.log('CJ_BACKUP_CONNECTION '+JSON.stringify(result));}
+  catch(e){console.error('CJ_BACKUP_CONNECTION '+JSON.stringify({status:'BLOCKED',code:/^B2_[A-Z0-9_]+$/.test(e?.message??'')?e.message:'B2_PROBE_FAILED',noDatabaseData:true}));}
+}
