@@ -1,4 +1,4 @@
-name: ATOM exact window diagnostic
+name: ATOM exact gap probe
 on:
   push:
     branches: ['repair/atom-30m-cohort3-2026-12-09']
@@ -7,26 +7,38 @@ permissions:
 jobs:
   diagnostic:
     runs-on: ubuntu-latest
-    timeout-minutes: 6
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          repository: parentjustin45-collab/Cryptojuju-charts
+          ref: ec8708a470f335d49286bf1edcd9ccde19ce68b5
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: bash scripts/prepare-research.sh
       - run: |
           node --input-type=module <<'JS'
-          import {cohort3Windows} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
-          import {fetchHourlyVerifiedWindow,summarizeHourlyFailure} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
-          import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
-          import {validateHistoricalSource} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
-          const id='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23';
-          const j=cohort3Windows().find(x=>x.id===id);
-          if(!j||j.symbol!=='ATOMUSDT'||j.timeframe!=='30m'||j.startMs!==1715592600000||j.endMs!==1716456600000||j.bars!==480)throw Error('SCOPE');
-          const opts={symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,retries:1};
-          const fetchWindow=o=>fetchBitunixDataPilot({...o,expansionOnly:true,cohort3Only:true});
-          const z=await fetchHourlyVerifiedWindow(opts,{fetchWindow,allowAnchorChain:true});
-          const stable=z.readback.status==='STABLE_TWO_READS';
-          if(stable){const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,cohort3Only:true});if(v.startMs!==j.startMs||v.endMs!==j.endMs||v.rows.length!==j.bars)throw Error('PROOF_SCOPE');}
-          console.log('ATOM_PROOF '+JSON.stringify({job:j,stable,anchorBars:z.anchorBars,attempts:z.attempts.map(a=>({anchorBars:a.anchorBars,issues:a.first.normalizationIssues?.map(x=>({time:x.time,reason:x.reason,previousClose:x.previousClose}))})),rawSha:z.first?.provenance?.rawSha256,derivedSha:z.first?.provenance?.derivedSha256,diagnostic:summarizeHourlyFailure(z.first,z.readback),noDbWrites:true}));
+          import {cohort3Windows} from './backtest/agents/render/bitunix-cohort3-plan.mjs';
+          import {fetchHourlyVerifiedWindow} from './backtest/agents/hourly-bitunix-recovery.mjs';
+          import {fetchBitunixDataPilot} from './backtest/agents/bitunix-data-pilot.mjs';
+          import {makeBitunixFetchPage} from './backtest/bitunix-adapter.mjs';
+          import {validateHistoricalSource} from './backtest/agents/render/historical-library.mjs';
+          const j=cohort3Windows().find(x=>x.id==='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23');
+          if(!j||j.symbol!=='ATOMUSDT'||j.timeframe!=='30m'||j.bars!==480)throw Error('SCOPE');
+          const step=1800000,fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(10000)})});
+          const opts={symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,retries:1,fetchPage};
+          const miss=(r,anchors=3)=>{const times=new Set(r.rawRows?.map(x=>x.time));return Array.from({length:j.bars+anchors},(_,i)=>j.startMs+(i-anchors)*step).filter(t=>!times.has(t));};
+          const read=pageBars=>fetchBitunixDataPilot({...opts,anchorBars:3,pageBars,expansionOnly:true,cohort3Only:true});
+          const r=await read(150),missing=miss(r);console.log('ATOM_MISSING '+JSON.stringify({missing:missing.map(t=>new Date(t).toISOString()),quality:r.quality}));
+          if(missing.length>3)throw Error('GAP_SCOPE');
+          for(const time of missing){const samples=[];for(const [before,after] of [[0,0],[1,1],[4,0],[0,4]])for(let trial=1;trial<=2;trial++){
+            try{const rows=await fetchPage({symbol:j.symbol,interval:j.timeframe,startTime:time-before*step,endTime:time+(after+1)*step,limit:before+after+1});samples.push({before,after,trial,times:rows.map(r=>r.time),target:rows.filter(r=>r.time===time)});}
+            catch(e){samples.push({before,after,trial,error:String(e.message).slice(0,160)});}
+          }console.log('ATOM_GAP_PROBE '+JSON.stringify({time,utc:new Date(time).toISOString(),samples}));}
+          for(const pageBars of [50,151]){
+            const z=await fetchHourlyVerifiedWindow({...opts,pageBars},{fetchWindow:o=>fetchBitunixDataPilot({...o,expansionOnly:true,cohort3Only:true}),allowAnchorChain:true});
+            const stable=z.readback.status==='STABLE_TWO_READS';
+            if(stable){const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,cohort3Only:true});if(v.startMs!==j.startMs||v.endMs!==j.endMs||v.rows.length!==j.bars)throw Error('SCOPE_PROOF');}
+            console.log('ATOM_ALT_PROOF '+JSON.stringify({pageBars,stable,anchorBars:z.anchorBars,missing:miss(z.first,z.anchorBars),rawSha:z.first?.provenance?.rawSha256,derivedSha:z.first?.provenance?.derivedSha256,reason:z.first?.reason,quality:z.first?.quality,noDbWrites:true}));
+          }
           JS
