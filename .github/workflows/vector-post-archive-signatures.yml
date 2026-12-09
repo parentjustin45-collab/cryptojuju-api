@@ -1,0 +1,20 @@
+name: Vector post-archive signatures
+on:
+  push:
+    branches: ['research/vector-post-archive-signatures-2026-12-09']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - run: node --check vector-post-archive-signatures.mjs
+      - run: node --test vector-human-review-admission.test.mjs vector-technical-signatures.test.mjs vector-review-expansion.test.mjs vector-post-archive-preflight.test.mjs vector-signal-mismatch.test.mjs vector-post-archive-signatures.test.mjs
