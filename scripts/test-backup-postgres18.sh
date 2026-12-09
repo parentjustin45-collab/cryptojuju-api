@@ -10,7 +10,7 @@ docker build -f Dockerfile.backup -t "$image" .
 docker network create "$network"
 docker run -d --name "$db" --network "$network" -e POSTGRES_PASSWORD=fixture-only -e POSTGRES_DB=source_db postgres:18-bookworm >/dev/null
 for attempt in $(seq 1 45); do
-  if docker exec "$db" pg_isready -U postgres -d source_db >/dev/null 2>&1; then break; fi
+  if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres -d source_db >/dev/null 2>&1; then break; fi
   sleep 1
 done
 docker exec -i "$db" psql -v ON_ERROR_STOP=1 -U postgres -d source_db <<'SQL'
