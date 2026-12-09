@@ -33,7 +33,7 @@ const dir=await mkdtemp(join(tmpdir(),"cj-fixture-")),path=join(dir,"synthetic.d
 try {
  const r=await createDump(path);
  if(!r.archiveListVerified||r.pgMajor!==18) throw Error("ARCHIVE_METADATA");
- const env={...process.env,PGDATABASE:"postgresql://postgres:fixture-only@cj-guardian-fixture:5432/restored_db"};
+ const env={...process.env,PGDATABASE:"restored_db",PGHOST:"cj-guardian-fixture",PGUSER:"postgres",PGPASSWORD:"fixture-only"};
  execFileSync("pg_restore",["--exit-on-error","--no-password","--dbname=restored_db",path],{env:{...env,PGHOST:"cj-guardian-fixture",PGUSER:"postgres",PGPASSWORD:"fixture-only"},stdio:"inherit"});
  const check=execFileSync("psql",["-X","-At","-v","ON_ERROR_STOP=1","-c","SELECT count(*)::text || chr(124) || sum(price)::text || chr(124) || count(DISTINCT payload)::text FROM research.candles; SELECT note FROM research.annotations; SELECT last_value FROM research.receipt_seq;"],{env,encoding:"utf8"}).trim();
  if(check!=="2048|2622720.00|2048\nsynthetic review\n91") throw Error("RESTORE_CONTENT_MISMATCH");
