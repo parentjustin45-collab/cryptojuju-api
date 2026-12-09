@@ -10,6 +10,7 @@ import pg from 'pg';
 import {main as startResearch} from './vendor/cryptojuju-charts/backtest/agents/render/supervisor.mjs';
 import {runCandidateCampaign} from './binance-candidate-campaign.mjs';
 import {createReviewIngress} from './call-review-ingress.mjs';
+import {createHealthIngress} from './atelier-private-health.mjs';
 import {forceInactive,stageApprovedSequence} from './segmented-pilot-inactive.mjs';
 import {runExpansionPreflight} from './vendor/cryptojuju-charts/backtest/agents/render/historical-expansion-preflight.mjs';
 import {approveAutoExpansion} from './auto-expansion-approval.mjs';
@@ -52,6 +53,13 @@ await startCombinedServer({createApp:async()=>{
     void intake.prepare().then(p=>console.log('CJ_CALL_REVIEW_STORE '+JSON.stringify(p))).catch(()=>console.error('CJ_CALL_REVIEW_STORE {"status":"BLOCKED","code":"SCHEMA_OR_PROBE_FAILED"}'));
   }else console.log('CJ_CALL_REVIEW_STORE {"status":"DISABLED"}');
 
+  // Private read-only health access; deliberately separate credential and pool.
+  if(/^[a-f0-9]{64}$/.test(process.env.CJ_HEALTH_READ_SECRET||'')&&process.env.DATABASE_URL){
+    const healthPool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:2000,statement_timeout:3000,idleTimeoutMillis:10000,application_name:'cj_private_health'});
+    const health=createHealthIngress(express,combined.app,{pool:healthPool,secret:process.env.CJ_HEALTH_READ_SECRET});
+    combined.app=health.app;
+    console.log('CJ_PRIVATE_HEALTH {"status":"AUTHENTICATED_ROUTE_CONFIGURED"}');
+  }
   // Historical migration completed on 2026-11-24. Closed by default.
   // Reopening requires an explicit environment flag and a redeploy.
   if(process.env.CJ_LEGACY_IMPORT_ENABLED==='1')
