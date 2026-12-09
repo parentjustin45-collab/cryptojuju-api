@@ -76,10 +76,16 @@ await startCombinedServer({createApp:async()=>{
             // Alternate existing idle slots. Never process two new cases in one slot.
             // Binance is first in expansion order. After one campaign is terminal,
             // the other gets every available slot.
+            let tr,ex;
             if(new Date().getUTCMinutes()%20<10){
-              const r=await expand();if(['V5_EXPANSION_COMPLETE','V5_EXPANSION_BLOCKED'].includes(r.status))await train();
+              ex=await expand();if(['V5_EXPANSION_COMPLETE','V5_EXPANSION_BLOCKED'].includes(ex.status))tr=await train();
             }else{
-              const r=await train();if(['V5_TRAINING_CAMPAIGN_COMPLETE','V5_TRAINING_CAMPAIGN_BLOCKED'].includes(r.status))await expand();
+              tr=await train();if(['V5_TRAINING_CAMPAIGN_COMPLETE','V5_TRAINING_CAMPAIGN_BLOCKED'].includes(tr.status))ex=await expand();
+            }
+            if(tr?.status==='V5_TRAINING_CAMPAIGN_COMPLETE'&&ex?.status==='V5_EXPANSION_COMPLETE'){
+              try{const {runVectorSignatures}=await import('./vector-technical-signatures.mjs');
+                const r=await runVectorSignatures(db,{approved:true});console.log('CJ_VECTOR_SIGNATURES '+JSON.stringify(r));
+              }catch(e){console.error('CJ_VECTOR_SIGNATURES '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SIGNATURE_FAILED',noPromotion:true,noTrading:true}));}
             }}
           catch(e){console.error('CJ_BITUNIX_V5_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V5_PILOT_BLOCKED'));}
         }}
