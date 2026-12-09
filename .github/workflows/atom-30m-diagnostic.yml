@@ -1,4 +1,4 @@
-name: ATOM finer timeframe evidence
+name: ATOM anchored fine candle proof
 on:
   push:
     branches: ['repair/atom-30m-cohort3-2026-12-09']
@@ -19,19 +19,30 @@ jobs:
       - run: |
           node --input-type=module <<'JS'
           import {makeBitunixFetchPage} from './backtest/bitunix-adapter.mjs';
+          import {normalizeBitunixOpenEnvelope} from './backtest/ohlc-bitunix-open-envelope.mjs';
           import {createHash} from 'node:crypto';
-          const t=1716085800000, end=t+1800000;
+          const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          const t=1716085800000,d=1800000;
           const fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000)})});
-          for(const [interval,step] of [['15m',900000],['5m',300000],['1m',60000]]){
-            const runs=[];
-            for(let trial=0;trial<2;trial++){
-              try {
-                const rows=(await fetchPage({symbol:'ATOMUSDT',interval,startTime:t,endTime:end,limit:(end-t)/step})).sort((a,b)=>a.time-b.time);
-                const missing=Array.from({length:(end-t)/step},(_,i)=>t+i*step).filter(x=>!rows.some(r=>r.time===x));
-                const valid=rows.every(r=>['open','high','low','close','volume'].every(k=>Number.isFinite(Number(r[k])))&&Number(r.volume)>=0&&Number(r.high)>=Math.max(Number(r.open),Number(r.close))&&Number(r.low)<=Math.min(Number(r.open),Number(r.close)));
-                runs.push({count:rows.length,missing,valid,sha:createHash('sha256').update(JSON.stringify(rows)).digest('hex')});
-              }catch(e){runs.push({error:String(e.message).slice(0,160)});}
-            }
-            console.log('ATOM_FINE_PROBE '+JSON.stringify({interval,expected:(end-t)/step,runs,stable:runs.length===2&&runs.every(x=>x.count===(end-t)/step&&x.missing.length===0&&x.valid)&&runs[0].sha===runs[1].sha,noDbWrites:true,noAggregation:true}));
+          async function read(interval,step,start,end){
+            const limit=(end-start)/step;
+            const rows=await fetchPage({symbol:'ATOMUSDT',interval,startTime:start,endTime:end,limit});
+            return rows.sort((a,b)=>a.time-b.time);
+          }
+          const fields=['open','high','low','close','volume'];
+          const raw15a=await read('15m',d/2,t-12*d,t+5*d),raw15b=await read('15m',d/2,t-12*d,t+5*d);
+          const stable=sha(raw15a)===sha(raw15b)&&raw15a.length===34&&raw15a.every((r,i)=>r.time===t-12*d+i*d/2);
+          const n=normalizeBitunixOpenEnvelope(raw15a,{intervalMs:d/2});
+          const n2=normalizeBitunixOpenEnvelope(raw15b,{intervalMs:d/2});
+          const eligible=stable&&n.status!=='BLOCKED'&&n2.status!=='BLOCKED'&&sha(n.candles)===sha(n2.candles);
+          console.log('ATOM_ANCHORED_FINE '+JSON.stringify({stable,eligible,rawSha:sha(raw15a),derivedSha:sha(n.candles),normalized:n.status,corrections:n.changes.length,issues:n.issues.map(({time,reason})=>({time,reason})),noDbWrites:true}));
+          if(eligible){
+            const rawLeft=await read('30m',d,t-12*d,t),rawRight=await read('30m',d,t+d,t+5*d);
+            const left2=await read('30m',d,t-12*d,t),right2=await read('30m',d,t+d,t+5*d);
+            const left=normalizeBitunixOpenEnvelope(rawLeft,{intervalMs:d}),right=normalizeBitunixOpenEnvelope(rawRight,{intervalMs:d});
+            const aggregate=time=>{const x=n.candles.filter(r=>r.time===time||r.time===time+d/2);if(x.length!==2)throw Error('FINE_PAIR');return {time,open:x[0].open,high:Math.max(...x.map(r=>r.high)),low:Math.min(...x.map(r=>r.low)),close:x[1].close,volume:x[0].volume+x[1].volume};};
+            const native=[...left.candles,...right.candles].filter(x=>x.time>=t-3*d&&x.time<=t+3*d);
+            const checks=native.map(x=>({time:x.time,differences:Object.fromEntries(fields.map(k=>[k,aggregate(x.time)[k]-x[k]]))}));
+            console.log('ATOM_AGGREGATE_COMPARISON '+JSON.stringify({nativeStable:sha(rawLeft)===sha(left2)&&sha(rawRight)===sha(right2),nativeLeftStatus:left.status,nativeRightStatus:right.status,checks,derivedCandidate:aggregate(t),derivedOnly:true,noNativeClaim:true,noDbWrites:true}));
           }
           JS
