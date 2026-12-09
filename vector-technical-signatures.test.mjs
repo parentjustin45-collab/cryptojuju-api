@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {extract,assess,summaries} from './vector-technical-signatures.mjs';
+const dt=900000,start=1732406400000;
+const bars=Array.from({length:200},(_,i)=>{const close=100+Math.sin(i/7)*8+i*.03,open=close+Math.cos(i/4);return {time:start+i*dt,open,close,high:Math.max(open,close)+1,low:Math.min(open,close)-1,volume:100+i%17*20};});
+const r={direction:'LONG',rating:'missing',originalTime:null,desiredTime:bars[170].time/1000};
+const config={priceStep:.01,intervalMs:dt};
+test('signature depends only on bars already closed',()=>{const a=extract(bars,config,[r],{warmup:150}),b=extract(bars.slice(0,171),config,[r],{warmup:150});assert.deepEqual(a.examples,b.examples);assert.equal(a.examples[0].desired.length,6);assert.equal(a.examples[0].desired.at(-1).time,bars[170].time);assert.ok(Number.isFinite(a.examples[0].desired.at(-1).features.rsi14));});
+test('mismatched signal and ambiguous desired signal are not training labels',()=>{const w=side=>[{originalEvents:{vector:side?[{side}]:[]}}];assert.equal(assess({direction:'LONG',rating:'excellent'},w('short'),null),'ORIGINAL_SIGNAL_MISMATCH');assert.equal(assess({direction:'LONG',rating:'missing'},null,w('long')),'DESIRED_ALREADY_HAS_SIGNAL');assert.equal(assess({direction:'LONG',rating:'late'},w('long'),w(null)),'MATCHED_HUMAN_LATE');assert.deepEqual(summaries([{status:'ORIGINAL_SIGNAL_MISMATCH'}]),{});});
+test('warmup cutoff excludes target',()=>{const a=extract(bars,config,[r],{warmup:171});assert.equal(a.examples[0].status,'WINDOW_MISSING');});
