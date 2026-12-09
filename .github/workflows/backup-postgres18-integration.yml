@@ -1,0 +1,17 @@
+name: Backup Guardian real PostgreSQL 18 admission
+on:
+  push:
+    branches: ['backup/guardian-postgres18']
+permissions:
+  contents: read
+jobs:
+  admission:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test backup-b2.test.mjs backup-guardian.test.mjs
+      - run: bash scripts/test-backup-postgres18.sh
