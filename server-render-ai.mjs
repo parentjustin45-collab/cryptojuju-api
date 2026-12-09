@@ -59,7 +59,7 @@ await startCombinedServer({createApp:async()=>{
   // One read-only preflight per instance before the existing supervisor starts.
   // Read back completed 4h archives only. Handoff at the existing idle slot.
   // No public route, no additional scheduler. Preserve normal agent startup on failure.
-  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true;
+  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true,postArchiveSignaturesDone=false,signatureTurn=false;
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
@@ -97,13 +97,19 @@ await startCombinedServer({createApp:async()=>{
                         console.log('CJ_VECTOR_POST_ARCHIVE_PREFLIGHT '+JSON.stringify(p));
                         postArchivePreflightDone=p.status==='POST_ARCHIVE_PREFLIGHT_VERIFIED';
                       }catch(e){console.error('CJ_VECTOR_POST_ARCHIVE_PREFLIGHT '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'POST_ARCHIVE_PREFLIGHT_FAILED',noPromotion:true,noTrading:true}));}
-                    }else if(!mismatchDiagnosticDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.ORIGINAL_SIGNAL_MISMATCH===3){
+                    }else if(!mismatchDiagnosticDone&&(!signatureTurn||!postArchivePreflightDone||postArchiveSignaturesDone)&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.ORIGINAL_SIGNAL_MISMATCH===3){
                       try{const {runMismatchDiagnostic}=await import('./vector-signal-mismatch.mjs');
-                        postArchiveTurn=true;
+                        postArchiveTurn=true;signatureTurn=true;
                         const m=await runMismatchDiagnostic(db,{approved:true});
                         console.log('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify(m));
                         mismatchDiagnosticDone=m.status==='VECTOR_MISMATCH_TRIAGE_COMPLETE';
                       }catch(e){console.error('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'MISMATCH_DIAGNOSTIC_FAILED',noPromotion:true,noTrading:true}));}
+                    }else if(postArchivePreflightDone&&!postArchiveSignaturesDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.AFTER_VERIFIED_ARCHIVE===75){
+                      signatureTurn=false;
+                      try{const {runPostArchiveSignatures}=await import('./vector-post-archive-signatures.mjs');
+                        const p=await runPostArchiveSignatures(db,{approved:true});console.log('CJ_VECTOR_POST_ARCHIVE_SIGNATURES '+JSON.stringify(p));
+                        postArchiveSignaturesDone=p.status==='POST_SIGNATURE_COMPLETE';
+                      }catch(e){console.error('CJ_VECTOR_POST_ARCHIVE_SIGNATURES '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'POST_SIGNATURE_FAILED',noPromotion:true,noTrading:true}));}
                     }
                   }catch(e){console.error('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'EXPANSION_FAILED',noPromotion:true,noTrading:true}));}
                 }
