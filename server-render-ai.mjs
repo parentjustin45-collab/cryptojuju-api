@@ -59,6 +59,7 @@ await startCombinedServer({createApp:async()=>{
   // One read-only preflight per instance before the existing supervisor starts.
   // Read back completed 4h archives only. Handoff at the existing idle slot.
   // No public route, no additional scheduler. Preserve normal agent startup on failure.
+  let mismatchDiagnosticDone=false;
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
@@ -88,6 +89,14 @@ await startCombinedServer({createApp:async()=>{
                 if(r.status==='VECTOR_SIGNATURES_COMPLETE'&&r.signalMatched===25){
                   try{const {runReviewExpansion}=await import('./vector-review-expansion.mjs');
                     const x=await runReviewExpansion(db,{approved:true});console.log('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify(x));
+                    // Read-only, one completed diagnostic per instance, only after expansion is terminal.
+                    if(!mismatchDiagnosticDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.ORIGINAL_SIGNAL_MISMATCH===3){
+                      try{const {runMismatchDiagnostic}=await import('./vector-signal-mismatch.mjs');
+                        const m=await runMismatchDiagnostic(db,{approved:true});
+                        console.log('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify(m));
+                        mismatchDiagnosticDone=m.status==='VECTOR_MISMATCH_TRIAGE_COMPLETE';
+                      }catch(e){console.error('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'MISMATCH_DIAGNOSTIC_FAILED',noPromotion:true,noTrading:true}));}
+                    }
                   }catch(e){console.error('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'EXPANSION_FAILED',noPromotion:true,noTrading:true}));}
                 }
               }catch(e){console.error('CJ_VECTOR_SIGNATURES '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SIGNATURE_FAILED',noPromotion:true,noTrading:true}));}
