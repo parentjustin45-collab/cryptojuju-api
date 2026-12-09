@@ -59,7 +59,7 @@ await startCombinedServer({createApp:async()=>{
   // One read-only preflight per instance before the existing supervisor starts.
   // Read back completed 4h archives only. Handoff at the existing idle slot.
   // No public route, no additional scheduler. Preserve normal agent startup on failure.
-  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true,postArchiveSignaturesDone=false,signatureTurn=false;
+  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true,postArchiveSignaturesDone=false,signatureTurn=false,learningPilotDone=false,learningPilotAttempted=false,learningFullDone=false;
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
@@ -104,12 +104,23 @@ await startCombinedServer({createApp:async()=>{
                         console.log('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify(m));
                         mismatchDiagnosticDone=m.status==='VECTOR_MISMATCH_TRIAGE_COMPLETE';
                       }catch(e){console.error('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'MISMATCH_DIAGNOSTIC_FAILED',noPromotion:true,noTrading:true}));}
+                    }else if(!learningPilotDone&&(!learningPilotAttempted||postArchiveSignaturesDone)&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'){
+                      learningPilotAttempted=true;
+                      try{const {runVectorLearning}=await import('./vector-technical-learning.mjs');
+                        const l=await runVectorLearning(db,{approved:true,full:false});console.log('CJ_TECHNICAL_LEARNING '+JSON.stringify(l));
+                        learningPilotDone=['LEARNING_REPORT_VERIFIED','LEARNING_ALREADY_VERIFIED'].includes(l.status);
+                      }catch(e){console.error('CJ_TECHNICAL_LEARNING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'LEARNING_FAILED',noPromotion:true,noTrading:true}));}
                     }else if(postArchivePreflightDone&&!postArchiveSignaturesDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.AFTER_VERIFIED_ARCHIVE===75){
                       signatureTurn=false;
                       try{const {runPostArchiveSignatures}=await import('./vector-post-archive-signatures.mjs');
                         const p=await runPostArchiveSignatures(db,{approved:true});console.log('CJ_VECTOR_POST_ARCHIVE_SIGNATURES '+JSON.stringify(p));
                         postArchiveSignaturesDone=p.status==='POST_SIGNATURE_COMPLETE';
                       }catch(e){console.error('CJ_VECTOR_POST_ARCHIVE_SIGNATURES '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'POST_SIGNATURE_FAILED',noPromotion:true,noTrading:true}));}
+                    }else if(postArchiveSignaturesDone&&!learningFullDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'){
+                      try{const {runVectorLearning}=await import('./vector-technical-learning.mjs');
+                        const l=await runVectorLearning(db,{approved:true,full:true});console.log('CJ_TECHNICAL_LEARNING '+JSON.stringify(l));
+                        learningFullDone=['LEARNING_REPORT_VERIFIED','LEARNING_ALREADY_VERIFIED'].includes(l.status);
+                      }catch(e){console.error('CJ_TECHNICAL_LEARNING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'LEARNING_FAILED',noPromotion:true,noTrading:true}));}
                     }
                   }catch(e){console.error('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'EXPANSION_FAILED',noPromotion:true,noTrading:true}));}
                 }
