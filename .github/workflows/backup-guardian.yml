@@ -1,7 +1,7 @@
 name: Backup Guardian admission
 on:
   push:
-    branches: ['research/backup-guardian-2026-12-08','research/backup-b2-permission-diagnostic-2026-12-08']
+    branches: ['research/backup-guardian-2026-12-08','research/backup-b2-permission-diagnostic-2026-12-08','research/backup-b2-upload-host-2026-12-08']
 permissions:
   contents: read
 jobs:
