@@ -40,14 +40,17 @@ export function assess(r,original,desired){
  if(desired&&any(desired))return 'DESIRED_ALREADY_HAS_SIGNAL';
  return 'MATCHED_HUMAN_'+r.rating.toUpperCase();
 }
-export function extract(bars,config,reviews,{warmup=0}={}){
+export function extract(bars,config,reviews,{warmup=0,prefixBars=null}={}){
  const original=createStreamingReplay({...config,includeState:true}),v5=createExperimentalStream(config);
  const wants=new Set(reviews.flatMap(r=>[r.originalTime,r.desiredTime].filter(t=>t!==null).map(t=>t*1000)));
  const windows=new Map(),ring=[],baseHash=createHash('sha256'),v5Hash=createHash('sha256');
+ let prefixOriginalSha256=null;
+ if(prefixBars!==null)need(Number.isInteger(prefixBars)&&prefixBars>0&&prefixBars<=bars.length,'SIGNATURE_PREFIX_BOUNDS');
  for(let i=0;i<bars.length;i++){
   const b=bars[i],x=original.consume(b),v=v5.consume(b);
   for(const e of x.events.vector)baseHash.update(JSON.stringify(e)+'\n');
   for(const e of v.events['vector|v5'])v5Hash.update(JSON.stringify(e)+'\n');
+  if(i+1===prefixBars)prefixOriginalSha256=baseHash.copy().digest('hex');
   ring.push(signature(b,x,v));if(ring.length>LOOKBACK+1)ring.shift();
   if(wants.has(b.time)&&i>=warmup&&ring.length===LOOKBACK+1)windows.set(b.time,ring.slice());
  }
@@ -56,7 +59,7 @@ export function extract(bars,config,reviews,{warmup=0}={}){
   const original=windows.get(r.originalTime*1000)??null,desired=windows.get(r.desiredTime*1000)??null;
   return {...r,status:assess(r,original,desired),original,desired};
  });
- return {examples,originalSha256:baseHash.digest('hex'),v5Sha256:v5Hash.digest('hex')};
+ return {examples,originalSha256:baseHash.digest('hex'),v5Sha256:v5Hash.digest('hex'),...(prefixBars===null?{}:{prefixOriginalSha256})};
 }
 export function summaries(examples){
  const bins={};
