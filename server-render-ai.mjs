@@ -142,3 +142,15 @@ if(['B2_KEY_ID','B2_APPLICATION_KEY','B2_BUCKET_NAME','B2_ENDPOINT'].every(k=>Bo
   try{const {runProbe}=await import('./backup-b2.mjs');const result=await runProbe();console.log('CJ_BACKUP_CONNECTION '+JSON.stringify(result));}
   catch(e){console.error('CJ_BACKUP_CONNECTION '+JSON.stringify({status:'BLOCKED',code:/^B2_[A-Z0-9_]+$/.test(e?.message??'')?e.message:'B2_PROBE_FAILED',noDatabaseData:true}));}
 }
+
+// Approved internal V5/human review admission: evidence only, no agent tuning.
+if(process.env.CJ_AGENT_RUNTIME_ENABLED==='1'&&process.env.DATABASE_URL){
+ let pool;
+ try{
+  const {archiveEvidence}=await import('./vector-human-review-admission.mjs');
+  pool=new pg.Pool({connectionString:process.env.DATABASE_URL,max:1,connectionTimeoutMillis:5000,statement_timeout:15000,application_name:'cj_vector_review_admission'});
+  const result=await archiveEvidence(pool);
+  console.log('CJ_VECTOR_HUMAN_REVIEW '+JSON.stringify(result));
+ }catch(e){console.error('CJ_VECTOR_HUMAN_REVIEW '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'REVIEW_AUDIT_FAILED',noPromotion:true,noTrading:true}));}
+ finally{if(pool)try{await pool.end();}catch{}}
+}
