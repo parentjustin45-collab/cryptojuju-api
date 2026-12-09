@@ -85,6 +85,11 @@ await startCombinedServer({createApp:async()=>{
             if(tr?.status==='V5_TRAINING_CAMPAIGN_COMPLETE'&&ex?.status==='V5_EXPANSION_COMPLETE'){
               try{const {runVectorSignatures}=await import('./vector-technical-signatures.mjs');
                 const r=await runVectorSignatures(db,{approved:true});console.log('CJ_VECTOR_SIGNATURES '+JSON.stringify(r));
+                if(r.status==='VECTOR_SIGNATURES_COMPLETE'&&r.signalMatched===25){
+                  try{const {runReviewExpansion}=await import('./vector-review-expansion.mjs');
+                    const x=await runReviewExpansion(db,{approved:true});console.log('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify(x));
+                  }catch(e){console.error('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'EXPANSION_FAILED',noPromotion:true,noTrading:true}));}
+                }
               }catch(e){console.error('CJ_VECTOR_SIGNATURES '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SIGNATURE_FAILED',noPromotion:true,noTrading:true}));}
             }}
           catch(e){console.error('CJ_BITUNIX_V5_CAMPAIGN_ERROR '+(/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V5_PILOT_BLOCKED'));}
