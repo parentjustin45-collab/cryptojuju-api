@@ -67,7 +67,7 @@ await startCombinedServer({createApp:async()=>{
   // One read-only preflight per instance before the existing supervisor starts.
   // Read back completed 4h archives only. Handoff at the existing idle slot.
   // No public route, no additional scheduler. Preserve normal agent startup on failure.
-  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true,postArchiveSignaturesDone=false,signatureTurn=false,learningPilotDone=false,learningPilotAttempted=false,learningFullDone=false;
+  let mismatchDiagnosticDone=false,postArchivePreflightDone=false,postArchiveTurn=true,postArchiveSignaturesDone=false,signatureTurn=false,learningPilotDone=false,learningPilotAttempted=false,learningFullDone=false,fourTurn=false,fourDone=false;
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
@@ -118,8 +118,14 @@ await startCombinedServer({createApp:async()=>{
                         const l=await runVectorLearning(db,{approved:true,full:false});console.log('CJ_TECHNICAL_LEARNING '+JSON.stringify(l));
                         learningPilotDone=['LEARNING_REPORT_VERIFIED','LEARNING_ALREADY_VERIFIED'].includes(l.status);
                       }catch(e){console.error('CJ_TECHNICAL_LEARNING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'LEARNING_FAILED',noPromotion:true,noTrading:true}));}
+                    }else if(!fourDone&&(fourTurn||postArchiveSignaturesDone&&learningFullDone)&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'){
+                      fourTurn=false;
+                      try{const {runFourAgentLearning}=await import('./four-agent-learning-campaign.mjs');
+                        const p=await runFourAgentLearning(db,{approved:true});console.log('CJ_FOUR_AGENT_LEARNING '+JSON.stringify(p));
+                        fourDone=p.status==='FOUR_LEARNING_COMPLETE';
+                      }catch(e){console.error('CJ_FOUR_AGENT_LEARNING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'FOUR_LEARNING_FAILED',noPromotion:true,noTrading:true}));}
                     }else if(postArchivePreflightDone&&!postArchiveSignaturesDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.AFTER_VERIFIED_ARCHIVE===75){
-                      signatureTurn=false;
+                      signatureTurn=false;fourTurn=true;
                       try{const {runPostArchiveSignatures}=await import('./vector-post-archive-signatures.mjs');
                         const p=await runPostArchiveSignatures(db,{approved:true});console.log('CJ_VECTOR_POST_ARCHIVE_SIGNATURES '+JSON.stringify(p));
                         postArchiveSignaturesDone=p.status==='POST_SIGNATURE_COMPLETE';
