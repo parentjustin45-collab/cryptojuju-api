@@ -1,0 +1,19 @@
+name: Vector technical signatures
+on:
+  push:
+    branches: ['research/vector-technical-signatures-2026-12-08']
+permissions:
+  contents: read
+jobs:
+  signature:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test vector-human-review-admission.test.mjs vector-technical-signatures.test.mjs
+      - run: node --check server-render-ai.mjs
