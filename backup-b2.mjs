@@ -3,7 +3,7 @@ import {createHash,randomUUID} from 'node:crypto';
 export const BUCKET='cryptojuju-charts-backup',BUCKET_ID='650cb376fceb5f08a723051e',ENDPOINT='https://s3.ca-east-006.backblazeb2.com';
 export const hash=(algo,b)=>createHash(algo).update(b).digest('hex');
 const need=(v,m)=>{if(!v)throw Error(m)};
-function safeUrl(value){const u=new URL(value);need(u.protocol==='https:'&&u.hostname.endsWith('.backblazeb2.com')&&!u.username&&!u.password&&!u.port,'B2_UNTRUSTED_URL');return u.href;}
+function safeUrl(value){const u=new URL(value);const native=u.hostname.endsWith('.backblazeb2.com');const uploadPod=/^pod-[a-z0-9-]+\.backblaze\.com$/.test(u.hostname)&&/^\/b2api\/v[1-9][0-9]*\/b2_upload_(file|part)(?:\/|$)/.test(u.pathname);need(u.protocol==='https:'&&(native||uploadPod)&&!u.username&&!u.password&&!u.port,'B2_UNTRUSTED_URL');return u.href;}
 export async function json(fetchImpl,url,options){const r=await fetchImpl(safeUrl(url),{...options,redirect:'error',signal:AbortSignal.timeout(120000)});need(r.ok,'B2_HTTP_'+r.status);return r.json();}
 export async function authorize(env=process.env,fetchImpl=fetch){
  need(env.B2_BUCKET_NAME===BUCKET&&env.B2_ENDPOINT?.replace(/\/$/,'')===ENDPOINT,'B2_DESTINATION_MISMATCH');
@@ -26,7 +26,7 @@ export async function authorize(env=process.env,fetchImpl=fetch){
 export async function uploadSmall(session,name,body,contentType='application/octet-stream'){
  need(name.startsWith('cryptojuju/')&&Buffer.isBuffer(body)&&body.length<=16*1048576,'B2_SMALL_SCOPE');
  const u=await session.api('b2_get_upload_url',{bucketId:session.bucketId}).catch(e=>{throw Error(/^B2_HTTP_\d+$/.test(e.message)?e.message.replace('B2_HTTP_','B2_UPLOAD_URL_HTTP_'):'B2_UPLOAD_URL_FAILED');}),sha1=hash('sha1',body),sha256=hash('sha256',body);
- const r=await json(session.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Type':contentType,'Content-Length':String(body.length),'X-Bz-File-Name':encodeURIComponent(name),'X-Bz-Content-Sha1':sha1,'X-Bz-Info-sha256':sha256,'X-Bz-Server-Side-Encryption':'AES256'},body}).catch(e=>{throw Error(/^B2_HTTP_\d+$/.test(e.message)?e.message.replace('B2_HTTP_','B2_UPLOAD_HTTP_'):'B2_UPLOAD_FAILED');});
+ const r=await json(session.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Type':contentType,'Content-Length':String(body.length),'X-Bz-File-Name':encodeURIComponent(name),'X-Bz-Content-Sha1':sha1,'X-Bz-Info-sha256':sha256,'X-Bz-Server-Side-Encryption':'AES256'},body}).catch(e=>{throw Error(/^B2_HTTP_\d+$/.test(e.message)?e.message.replace('B2_HTTP_','B2_UPLOAD_HTTP_'):e.message==='B2_UNTRUSTED_URL'?'B2_UPLOAD_UNTRUSTED_URL':'B2_UPLOAD_FAILED');});
  need(r.bucketId===BUCKET_ID&&r.fileName===name&&r.contentLength===body.length&&r.contentSha1===sha1&&typeof r.fileId==='string','B2_UPLOAD_RECEIPT');
  return {name,bytes:body.length,sha256,sha1,fileId:r.fileId,encryption:r.serverSideEncryption?.mode??null,retention:r.fileRetention?.value?.mode??null};
 }
