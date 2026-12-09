@@ -42,8 +42,14 @@ export async function uploadArchive(s,path,name){
 }
 export async function createDump(path,env=process.env){
  need(typeof env.DATABASE_URL==='string'&&/^postgres(ql)?:\/\//.test(env.DATABASE_URL),'BACKUP_DB_CONFIG');
- // libpq accepts a connection URI through PGDATABASE; do not expose credentials in arguments.
- const childEnv={PATH:env.PATH,HOME:env.HOME,LANG:'C',PGDATABASE:env.DATABASE_URL,PGCONNECT_TIMEOUT:'15',PGAPPNAME:'cj_backup_guardian',PGOPTIONS:'-c default_transaction_read_only=on'};
+ // Explicit libpq fields: a URI in PGDATABASE is not reliably expanded.
+ // Credentials are inherited only by the child, never passed in arguments.
+ let u;try{u=new URL(env.DATABASE_URL);}catch{throw Error('BACKUP_DB_URL');}
+ need(u.hostname&&u.username&&u.password&&u.pathname.length>1&&!u.hash,'BACKUP_DB_URL');
+ need([...u.searchParams.keys()].every(k=>k==='sslmode'),'BACKUP_DB_OPTIONS');
+ const ssl=u.searchParams.get('sslmode')??'prefer';
+ need(['disable','allow','prefer','require','verify-ca','verify-full'].includes(ssl),'BACKUP_DB_SSLMODE');
+ const childEnv={PATH:env.PATH,HOME:env.HOME,LANG:'C',PGHOST:u.hostname,PGPORT:u.port||'5432',PGUSER:decodeURIComponent(u.username),PGPASSWORD:decodeURIComponent(u.password),PGDATABASE:decodeURIComponent(u.pathname.slice(1)),PGSSLMODE:ssl,PGCONNECT_TIMEOUT:'15',PGAPPNAME:'cj_backup_guardian',PGOPTIONS:'-c default_transaction_read_only=on'};
  const run=async(bin,args,timeout)=>{try{return await exec(bin,args,{env:childEnv,timeout,maxBuffer:4*1048576});}catch{throw Error('BACKUP_'+bin.toUpperCase()+'_FAILED');}};
  const ver=await run('pg_dump',['--version'],10000);
  need(/PostgreSQL\) 18\./.test(ver.stdout),'BACKUP_PG18_REQUIRED');
