@@ -1,0 +1,32 @@
+name: ATOM exact window diagnostic
+on:
+  push:
+    branches: ['repair/atom-30m-cohort3-2026-12-09']
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/prepare-research.sh
+      - run: |
+          node --input-type=module <<'JS'
+          import {cohort3Windows} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
+          import {fetchHourlyVerifiedWindow,summarizeHourlyFailure} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
+          import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
+          import {validateHistoricalSource} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          const id='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23';
+          const j=cohort3Windows().find(x=>x.id===id);
+          if(!j||j.symbol!=='ATOMUSDT'||j.timeframe!=='30m'||j.startMs!==1715592600000||j.endMs!==1716456600000||j.bars!==480)throw Error('SCOPE');
+          const opts={symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,retries:1};
+          const fetchWindow=o=>fetchBitunixDataPilot({...o,expansionOnly:true,cohort3Only:true});
+          const z=await fetchHourlyVerifiedWindow(opts,{fetchWindow,allowAnchorChain:true});
+          const stable=z.readback.status==='STABLE_TWO_READS';
+          if(stable){const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,cohort3Only:true});if(v.startMs!==j.startMs||v.endMs!==j.endMs||v.rows.length!==j.bars)throw Error('PROOF_SCOPE');}
+          console.log('ATOM_PROOF '+JSON.stringify({job:j,stable,anchorBars:z.anchorBars,attempts:z.attempts.map(a=>({anchorBars:a.anchorBars,issues:a.first.normalizationIssues?.map(x=>({time:x.time,reason:x.reason,previousClose:x.previousClose}))})),rawSha:z.first?.provenance?.rawSha256,derivedSha:z.first?.provenance?.derivedSha256,diagnostic:summarizeHourlyFailure(z.first,z.readback),noDbWrites:true}));
+          JS
