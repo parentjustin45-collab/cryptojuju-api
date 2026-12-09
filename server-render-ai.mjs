@@ -59,7 +59,7 @@ await startCombinedServer({createApp:async()=>{
   // One read-only preflight per instance before the existing supervisor starts.
   // Read back completed 4h archives only. Handoff at the existing idle slot.
   // No public route, no additional scheduler. Preserve normal agent startup on failure.
-  let mismatchDiagnosticDone=false;
+  let mismatchDiagnosticDone=false,postArchivePreflightDone=false;
   const originalStart=combined.startAgents;
   combined.startAgents=async()=>{
     try{
@@ -90,7 +90,13 @@ await startCombinedServer({createApp:async()=>{
                   try{const {runReviewExpansion}=await import('./vector-review-expansion.mjs');
                     const x=await runReviewExpansion(db,{approved:true});console.log('CJ_VECTOR_REVIEW_EXPANSION '+JSON.stringify(x));
                     // Read-only, one completed diagnostic per instance, only after expansion is terminal.
-                    if(!mismatchDiagnosticDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.ORIGINAL_SIGNAL_MISMATCH===3){
+                    if(!postArchivePreflightDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.AFTER_VERIFIED_ARCHIVE===75&&process.memoryUsage().rss<240*1048576){
+                      try{const {runPostArchivePreflight}=await import('./vector-post-archive-preflight.mjs');
+                        const p=await runPostArchivePreflight(db,{approved:true});
+                        console.log('CJ_VECTOR_POST_ARCHIVE_PREFLIGHT '+JSON.stringify(p));
+                        postArchivePreflightDone=p.status==='POST_ARCHIVE_PREFLIGHT_VERIFIED';
+                      }catch(e){console.error('CJ_VECTOR_POST_ARCHIVE_PREFLIGHT '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'POST_ARCHIVE_PREFLIGHT_FAILED',noPromotion:true,noTrading:true}));}
+                    }else if(!mismatchDiagnosticDone&&x.status==='VECTOR_REVIEW_EXPANSION_COMPLETE'&&x.byStatus?.ORIGINAL_SIGNAL_MISMATCH===3){
                       try{const {runMismatchDiagnostic}=await import('./vector-signal-mismatch.mjs');
                         const m=await runMismatchDiagnostic(db,{approved:true});
                         console.log('CJ_VECTOR_SIGNAL_MISMATCH '+JSON.stringify(m));
