@@ -14,7 +14,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --check server-render-ai.mjs
-      - run: node --test vector-signal-mismatch.test.mjs
+      - run: node --check vector-post-archive-preflight.mjs
+      - run: node --test vector-signal-mismatch.test.mjs vector-post-archive-preflight.test.mjs
       - run: npm install --no-audit --no-fund
       - run: bash scripts/prepare-research.sh
       - run: node --test vector-human-review-admission.test.mjs vector-technical-signatures.test.mjs vector-review-expansion.test.mjs
