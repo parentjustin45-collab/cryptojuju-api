@@ -1,0 +1,61 @@
+name: Remaining Bitunix retries read-only gate
+on:
+  push:
+    branches: ['repair/bitunix-remaining-retries-2026-12-10']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: retry_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check server-render-ai.mjs
+      - run: node --test atelier-private-health.test.mjs
+      - name: Test fixed read-only retry snapshot against isolated PostgreSQL
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import pg from 'pg';
+          import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
+          import {readHealth} from './atelier-private-health.mjs';
+          import {createHash} from 'node:crypto';
+          const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
+          const a='378e78c686a8f7c7b8dc7454fb05ce78010310025ec5799ec74de4f858b8e249',b='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23',c='22bbd4d3c9a83a0d9f12f73881370ffc6f4aa80d3c8e37b5186f141bd011d29e',d='d'.repeat(64);
+          try{
+            assert.equal(await readRetrySnapshot(db),null);
+            await db.query("CREATE TABLE cj_l6_expansion_windows(id char(64) PRIMARY KEY,protocol text,symbol text,timeframe text,start_ms bigint,end_ms bigint,bars int,status text,attempts int,error text,lease_until timestamptz,updated_at timestamptz DEFAULT now(),source_sha256 char(64))");
+            for(const [id,status,tf,start,end,err] of [[a,'VERIFIED','15m',1712133900000,1712565900000,null],[b,'VERIFIED','30m',1715592600000,1716456600000,null],[c,'RETRY','15m',1716885900000,1717317900000,'EXPANSION_SOURCE_OHLC_PROVENANCE_OR_CONTINUITY_FAILED'],[d,'RETRY','15m',1716885900000,1717317900000,'sensitive arbitrary error must not pass']]){
+              await db.query("INSERT INTO cj_l6_expansion_windows(id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error) VALUES($1,'CJ_BITUNIX_COHORT3_20261205_V1','ATOMUSDT',$2,$3,$4,480,$5,1,$6)",[id,tf,start,end,status,err]);
+            }
+            const before=(await db.query('SELECT * FROM cj_l6_expansion_windows ORDER BY id')).rows;
+            const r=await readHealth(db,{commit:'e'.repeat(40)});
+            assert.equal(r.bitunixRetries.retryCount,2);assert.equal(r.bitunixRetries.blockedCount,0);assert.equal(r.bitunixRetries.complete,true);
+            assert.deepEqual(r.bitunixRetries.remaining.map(x=>x.id).sort(),[c,d].sort());
+            assert.ok(r.bitunixRetries.originals.every(x=>x.status==='VERIFIED'));
+            assert.equal(r.bitunixRetries.remaining.find(x=>x.id===d).error,'OTHER_ERROR');
+            assert.ok(!JSON.stringify(r).includes('sensitive arbitrary'));
+            const {reportSha256,...body}=r;
+            assert.equal(reportSha256,createHash('sha256').update(JSON.stringify(body)).digest('hex'));
+            assert.deepEqual((await db.query('SELECT * FROM cj_l6_expansion_windows ORDER BY id')).rows,before);
+            console.log('CJ_BITUNIX_RETRY_READOUT_CI_PASS readOnly=true exactIds=true preservedOriginals=true');
+          }finally{await db.end()}
+          NODE
