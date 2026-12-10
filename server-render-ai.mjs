@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let retryReadoutAt=0;
+    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -112,6 +112,22 @@ await startCombinedServer({createApp:async()=>{
           const p=await runAtom30Repair(db);console.log('CJ_ATOM30_REPAIR '+JSON.stringify(p));
           atom30Terminal=['ATOM30_COMPOSITE_CANONICAL_VERIFIED','ATOM30_ALREADY_VERIFIED'].includes(p.status);
         }catch(e){console.error('CJ_ATOM30_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'ATOM30_FAILED',noTrading:true}));}
+      }
+      // One bounded synthesis of existing reports, only after retry closure.
+      if(!synthesisDone&&remainingNativeDone&&remainingCompositeDone&&atom15Terminal&&atom30Terminal&&Date.now()-synthesisAt>=3600000){
+        synthesisAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runEvidenceSynthesis}=await import('./five-agent-evidence-synthesis.mjs');
+            const r=await runEvidenceSynthesis(db,{approved:true});
+            console.log('CJ_FIVE_AGENT_SYNTHESIS '+JSON.stringify(r));
+            synthesisDone=['SYNTHESIS_VERIFIED','SYNTHESIS_ALREADY_VERIFIED'].includes(r.status);
+            return;
+          }
+          console.log('CJ_FIVE_AGENT_SYNTHESIS {"status":"SYNTHESIS_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_FIVE_AGENT_SYNTHESIS '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SYNTHESIS_FAILED',noTrading:true}));}
       }
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
