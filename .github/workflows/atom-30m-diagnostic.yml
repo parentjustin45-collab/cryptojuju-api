@@ -21,46 +21,32 @@ jobs:
           test "$(git -C vendor/cryptojuju-charts rev-parse FETCH_HEAD)" = ec8708a470f335d49286bf1edcd9ccde19ce68b5
           git -C vendor/cryptojuju-charts checkout -q --detach FETCH_HEAD
           npm install --prefix vendor/cryptojuju-charts/backtest/agents/render --no-audit --no-fund
-      - name: Verify native and minute-level evidence for exact ATOM 15m gap
+      - name: Diagnose second exact remaining ATOM 15m retry
         run: |
           node --input-type=module <<'NODE'
-          import {createHash} from 'node:crypto';
-          import {cohort3Windows} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
+          import {cohort3Windows,cohort3Allowed} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
+          import {fetchHourlyVerifiedWindow,summarizeHourlyFailure} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
+          import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
           import {makeBitunixFetchPage} from './vendor/cryptojuju-charts/backtest/bitunix-adapter.mjs';
-          import {normalizeBitunixOpenEnvelope} from './vendor/cryptojuju-charts/backtest/ohlc-bitunix-open-envelope.mjs';
-          const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),need=(x,m)=>{if(!x)throw Error(m)};
-          const j=cohort3Windows().find(x=>x.id==='22bbd4d3c9a83a0d9f12f73881370ffc6f4aa80d3c8e37b5186f141bd011d29e');
-          need(j?.symbol==='ATOMUSDT'&&j.timeframe==='15m'&&j.startMs===1716885900000&&j.endMs===1717317900000&&j.bars===480,'SCOPE');
-          const gap=1717085700000,step=900000,start=j.startMs-3*step,end=j.endMs;
+          import {validateHistoricalSource} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          const need=(x,m)=>{if(!x)throw Error(m)};
+          const j=cohort3Windows().find(x=>x.id==='4e52a7b0685d1053c7f975ce5a95f0e1dc0e42be468ae69406bd16a604be50f3');
+          need(j?.symbol==='ATOMUSDT'&&j.timeframe==='15m'&&j.startMs===1715589900000&&j.endMs===1716021900000&&j.bars===480,'SCOPE');
           const fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000),cache:'no-store',credentials:'omit'})});
-          const get=(interval,s,e,n)=>fetchPage({symbol:j.symbol,interval,startTime:s,endTime:e,limit:n});
-          const sorted=rows=>[...rows].sort((a,b)=>a.time-b.time);
-          const read=async(tf,s,e,ms,size)=>{let rows=[];for(let p=s;p<e;p+=size*ms){const q=Math.min(p+size*ms,e);rows.push(...await get(tf,p,q,(q-p)/ms));}return sorted(rows)};
-          const a=await read('15m',start,end,step,150),b=await read('15m',start,end,step,100);
-          const expected=Array.from({length:483},(_,i)=>start+i*step).filter(t=>t!==gap);
-          need(a.length===482&&a.every((r,i)=>r.time===expected[i])&&sha(a)===sha(b),'NATIVE_PROOF');
-          const lo=gap-3*step,hi=gap+3*step,fields=['open','high','low','close','volume'];
-          const num=r=>({time:r.time,...Object.fromEntries(fields.map(k=>[k,Number(r[k])]))});
-          const agg=rs=>rs.length?{time:rs[0].time,open:rs[0].open,high:Math.max(...rs.map(r=>r.high)),low:Math.min(...rs.map(r=>r.low)),close:rs.at(-1).close,volume:rs.reduce((s,r)=>s+r.volume,0)}:null;
-          const minuteA=await read('1m',lo,hi,60000,90),minuteB=await read('1m',lo,hi,60000,30);
-          const threeA=await read('3m',lo,hi,180000,30),threeB=await read('3m',lo,hi,180000,10);
-          const fiveA=await read('5m',lo,hi,300000,18),fiveB=await read('5m',lo,hi,300000,6);
-          need(minuteA.length===90&&minuteA.every((r,i)=>r.time===lo+i*60000)&&sha(minuteA)===sha(minuteB),'MINUTE_PROOF');
-          const m=normalizeBitunixOpenEnvelope(minuteA,{intervalMs:60000}),t=normalizeBitunixOpenEnvelope(threeA,{intervalMs:180000}),f=normalizeBitunixOpenEnvelope(fiveA,{intervalMs:300000});
-          need(m.issues.length===0,'MINUTE_INVALID');
-          const pick=(rows,s,e)=>rows.filter(r=>r.time>=s&&r.time<e);
-          const reconstructed=agg(pick(m.candles,gap,gap+step));
-          const v=normalizeBitunixOpenEnvelope(sorted([...a.map(num),reconstructed]),{intervalMs:step});
-          const accepted=v.candles.filter(r=>r.time>=j.startMs);
-          const neighbors=[];
-          for(const x of [gap-2*step,gap-step,gap,gap+step,gap+2*step]){
-            const native=v.candles.find(r=>r.time===x),minute=agg(pick(m.candles,x,x+step)),three=pick(t.candles,x,x+step),five=pick(f.candles,x,x+step);
-            neighbors.push({time:x,nativeRaw:a.find(r=>r.time===x)??null,native,minute,three:three.length===5?agg(three):null,five:five.length===3?agg(five):null,threeCount:three.length,fiveCount:five.length});
+          const guardedFetch=async o=>{
+            need(o.symbol===j.symbol&&o.timeframe===j.timeframe&&o.closedBars===j.bars&&o.historicalEndExclusiveMs===j.endMs&&cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,o.anchorBars),'SCOPE');
+            return fetchBitunixDataPilot({...o,expansionOnly:true,olderExpansionOnly:false,cohort3Only:true});
+          };
+          for(const pageBars of [150,100,50]){
+            const z=await fetchHourlyVerifiedWindow({symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,fetchPage,pageBars,retries:1},{fetchWindow:guardedFetch,allowAnchorChain:true});
+            const step=900000,start=j.startMs-z.anchorBars*step;
+            const missing=Array.from({length:j.bars+z.anchorBars},(_,i)=>start+i*step).filter(t=>!z.first?.rawRows?.some(r=>r.time===t));
+            const result={window:j,pageBars,anchorBars:z.anchorBars,status:z.readback.status,quality:z.first?.quality,missing,diagnostic:summarizeHourlyFailure(z.first,z.readback),noDatabase:true};
+            if(z.readback.status==='STABLE_TWO_READS'){
+              const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,cohort3Only:true});
+              need(v.rows.length===480&&v.startMs===j.startMs&&v.endMs===j.endMs,'WINDOW');
+              console.log('CJ_ATOM_SECOND15_PROOF '+JSON.stringify({...result,rawSha:v.rawSha,derivedSha:v.derivedSha}));break;
+            }
+            console.log('CJ_ATOM_SECOND15_DIAGNOSTIC '+JSON.stringify(result));
           }
-          const subchecks=[];
-          for(const [rows,ms] of [[threeA,180000],[fiveA,300000]])for(const r of rows.filter(r=>r.time>=gap&&r.time<gap+step)){
-            const target=agg(pick(m.candles,r.time,r.time+ms));
-            subchecks.push({intervalMs:ms,raw:num(r),minuteAggregate:target});
-          }
-          console.log('CJ_ATOM_NEW15_COMPOSITE_PROOF '+JSON.stringify({window:j,gap,nativeSha:sha(a),minuteSha:sha(minuteA),threeSha:sha(threeA),fiveSha:sha(fiveA),minuteCount:minuteA.length,threeCount:threeA.length,fiveCount:fiveA.length,threeStable:sha(threeA)===sha(threeB),fiveStable:sha(fiveA)===sha(fiveB),threeIssues:t.issues,fiveIssues:f.issues,reconstructed,neighbors,subchecks,compositeIssues:v.issues,acceptedSha:sha(accepted),verifiedBars:v.issues.length===0&&accepted.length===480?480:0,noDatabase:true,explicitComposite:true,noSyntheticCandles:true}));
           NODE
