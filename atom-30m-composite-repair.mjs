@@ -9,7 +9,7 @@ import {storageState} from './vendor/cryptojuju-charts/backtest/agents/render/st
 export const ID='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23';
 export const KIND='VERIFIED_COMPOSITE_15M_5M';
 const VERSION='CJ_ATOM30_OFFICIAL_COMPOSITE_V1',gap=1716085800000,step=1800000;
-const NATIVE='f3fa1508e1ab7c80122260e5d98eda0348e74c4729031e99959435ccbb0c52eb',FINE='b004652ad61be2f907c104d92631b5e4414475a44b4f6a638d0a6c7c5ee75e69',FIVE='b86d6dec8f6fd134be2228ef7af73d4d864fd90a44334108b25b79b66e12f03b',DERIVED='da8d73e9ef9b708f35062f4d5e01ec92936969d46ce399a125292d15a133c24c';
+const NATIVE='f3fa1508e1ab7c80122260e5d98eda0348e74c4729031e99959435ccbb0c52eb',FINE='b004652ad61be2f907c104d92631b5e4414475a44b4f6a638d0a6c7c5ee75e69',FIVE='b86d6dec8f6fd134be2228ef7af73d4d864fd90a44334108b25b79b66e12f03b',DERIVED='da8d73e9ef9b708f35062f4d5e01ec92936956944ce399a125292d15a133c24c';
 const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex'),need=(v,m)=>{if(!v)throw Error(m)},fields=['open','high','low','close','volume'];
 const j=cohort3Windows().find(x=>x.id===ID);
 need(j?.symbol==='ATOMUSDT'&&j.timeframe==='30m'&&j.startMs===1715592600000&&j.endMs===1716456600000&&j.bars===480,'ATOM30_FROZEN_SCOPE');
