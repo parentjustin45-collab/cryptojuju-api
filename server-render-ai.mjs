@@ -77,12 +77,27 @@ await startCombinedServer({createApp:async()=>{
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
     let retryReadoutAt=0;
+    let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
         retryReadoutAt=Date.now();
         try{const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
           console.log('CJ_BITUNIX_RETRY_READOUT '+JSON.stringify(await readRetrySnapshot(db)));
         }catch(e){console.error('CJ_BITUNIX_RETRY_READOUT {"status":"UNAVAILABLE","readOnly":true}');}
+      }
+      if(!remainingNativeDone&&Date.now()-remainingNativeAt>=3600000){
+        remainingNativeAt=Date.now();
+        try{const {runAtomSecond15Repair}=await import('./atom-second15-targeted-repair.mjs');
+          const r=await runAtomSecond15Repair(db);console.log('CJ_ATOM_SECOND15_REPAIR '+JSON.stringify(r));
+          remainingNativeDone=['ATOM_SECOND15_CANONICAL_VERIFIED','ATOM_SECOND15_ALREADY_VERIFIED'].includes(r.status);
+        }catch(e){console.error('CJ_ATOM_SECOND15_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'ATOM_SECOND15_FAILED',noTrading:true}));}
+      }
+      if(!remainingCompositeDone&&Date.now()-remainingCompositeAt>=3600000){
+        remainingCompositeAt=Date.now();
+        try{const {runAtomNew15Repair}=await import('./atom-new15-composite-repair.mjs');
+          const r=await runAtomNew15Repair(db);console.log('CJ_ATOM_NEW15_REPAIR '+JSON.stringify(r));
+          remainingCompositeDone=['ATOM_NEW15_COMPOSITE_CANONICAL_VERIFIED','ATOM_NEW15_ALREADY_VERIFIED'].includes(r.status);
+        }catch(e){console.error('CJ_ATOM_NEW15_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'ATOM_NEW15_FAILED',noTrading:true}));}
       }
       if(!atom15Terminal&&Date.now()-atom15LastAttempt>=3600000){
         atom15LastAttempt=Date.now();
