@@ -75,7 +75,15 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_ETH_DAILY_CLOSURE '+JSON.stringify(result));
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
+    let atom15Terminal=false,atom15LastAttempt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
+      if(!atom15Terminal&&Date.now()-atom15LastAttempt>=3600000){
+        atom15LastAttempt=Date.now();
+        try{const {runAtom15Repair}=await import('./atom-15m-targeted-repair.mjs');
+          const p=await runAtom15Repair(db);console.log('CJ_ATOM15_REPAIR '+JSON.stringify(p));
+          atom15Terminal=['ATOM15_CANONICAL_VERIFIED','ATOM15_ALREADY_VERIFIED'].includes(p.status);
+        }catch(e){console.error('CJ_ATOM15_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'ATOM15_FAILED',noTrading:true}));}
+      }
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
           try{const {runV5TrainingCampaign}=await import('./bitunix-v5-training-campaign.mjs');
