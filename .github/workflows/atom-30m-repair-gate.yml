@@ -1,0 +1,72 @@
+name: ATOM 30m explicit composite PostgreSQL gate
+on:
+  push:
+    branches: ['repair/atom-30m-composite-2026-12-10']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: atom_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - run: node --check atom-15m-targeted-repair.mjs
+      - run: node --check atom-30m-composite-repair.mjs
+      - name: Real official source and transactional composite receipt replay
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/atom_test
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import pg from 'pg';
+          import {initializeHistoricalLibrary} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          import {runAtom15Repair,ID as ID15} from './atom-15m-targeted-repair.mjs';
+          import {runAtom30Repair,captureAtom30Evidence,replayAtom30Evidence,ID,KIND} from './atom-30m-composite-repair.mjs';
+          const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
+          try{
+            await initializeHistoricalLibrary(db);
+            await db.query("CREATE TABLE cj_l6_expansion_windows(id char(64) PRIMARY KEY,protocol text,symbol text,timeframe text,start_ms bigint,end_ms bigint,bars int,status text,attempts int,lease_token text,lease_until timestamptz,error text,source_sha256 char(64),inserted_bars int,updated_at timestamptz)");
+            await db.query("INSERT INTO cj_l6_expansion_windows(id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error) VALUES($1,'CJ_BITUNIX_COHORT3_20261205_V1','ATOMUSDT','15m',1712133900000,1712565900000,480,'RETRY',1,'EXPANSION_SOURCE_UNHANDLED_FETCH_OR_VALIDATION_ERROR'),($2,'CJ_BITUNIX_COHORT3_20261205_V1','ATOMUSDT','30m',1715592600000,1716456600000,480,'RETRY',1,'EXPANSION_SOURCE_OHLC_PROVENANCE_OR_CONTINUITY_FAILED')",[ID15,ID]);
+            assert.equal((await runAtom15Repair(db)).status,'ATOM15_CANONICAL_VERIFIED');
+            const snapshot15=async()=>(await db.query("SELECT * FROM cj_l6_expansion_windows WHERE id=$1",[ID15])).rows;
+            const before=await snapshot15();
+            const e=await captureAtom30Evidence(),p=replayAtom30Evidence(e);
+            const bad=structuredClone(e);bad.fineA[0].open='0';
+            await assert.rejects(()=>runAtom30Repair(db,{capture:async()=>bad}),/ATOM30_FINE_PROOF_CHANGED/);
+            assert.equal((await db.query("SELECT status FROM cj_l6_expansion_windows WHERE id=$1",[ID])).rows[0].status,'RETRY');
+            const x=p.rows[0];
+            await db.query("INSERT INTO cj_historical_candles(symbol,timeframe,open_ms,open_price,high_price,low_price,close_price,volume,candle_sha256,original_source_sha256) VALUES('ATOMUSDT','30m',$1,$2,$3,$4,$5,$6,$7,$8)",[x.open_ms,x.open,x.high,x.low,x.close,x.volume,x.candle_sha256,'0'.repeat(64)]);
+            await assert.rejects(()=>runAtom30Repair(db,{capture:async()=>e}),/ATOM30_EXISTING_CANDLE_CONFLICT/);
+            assert.equal((await db.query("SELECT count(*)::int n FROM cj_historical_candles WHERE timeframe='30m'")).rows[0].n,1);
+            await db.query("DELETE FROM cj_historical_candles WHERE timeframe='30m'"); // isolated test fixture only
+            const result=await runAtom30Repair(db,{capture:async()=>e});
+            assert.equal(result.status,'ATOM30_COMPOSITE_CANONICAL_VERIFIED');
+            assert.equal(result.checkedBars,480);assert.equal(result.recoveredBars,1);assert.equal(result.receiptKind,KIND);
+            assert.equal((await db.query("SELECT count(*)::int n FROM cj_historical_candles")).rows[0].n,960);
+            assert.equal((await db.query("SELECT count(*)::int n FROM cj_l6_expansion_windows WHERE status='RETRY'")).rows[0].n,0);
+            assert.deepEqual(await snapshot15(),before);
+            assert.equal((await runAtom30Repair(db,{capture:async()=>{throw Error('NO_REPEAT_NETWORK')}})).status,'ATOM30_ALREADY_VERIFIED');
+            const q=await db.query("SELECT open_price FROM cj_historical_candles WHERE symbol='ATOMUSDT' AND timeframe='30m' AND open_ms=1716087600000");
+            assert.equal(q.rows[0].open_price,8.566);
+            console.log('CJ_ATOM30_ISOLATED_PG_PASS '+JSON.stringify({...result,idempotent:true,rollbackProven:true,otherWindowPreserved:true,isolatedRetries:0,productionWrites:false}));
+          }finally{await db.end()}
+          NODE
+      - run: node --test vector-human-review-admission.test.mjs vector-technical-signatures.test.mjs vector-review-expansion.test.mjs vector-post-archive-preflight.test.mjs vector-signal-mismatch.test.mjs vector-post-archive-signatures.test.mjs technical-learning.test.mjs atelier-private-health.test.mjs four-agent-historical-profiles.test.mjs
