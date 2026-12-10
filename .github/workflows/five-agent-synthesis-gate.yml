@@ -1,0 +1,21 @@
+name: Five agent evidence synthesis gate
+on:
+  push:
+    branches: ['research/five-agent-evidence-synthesis-2026-12-10']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check server-render-ai.mjs
+      - run: node --check five-agent-evidence-synthesis.mjs
+      - run: node --test five-agent-evidence-synthesis.test.mjs
+      - run: bash scripts/prepare-research.sh
+      - run: node --test technical-learning.test.mjs four-agent-historical-profiles.test.mjs atelier-private-health.test.mjs vector-post-archive-signatures.test.mjs
