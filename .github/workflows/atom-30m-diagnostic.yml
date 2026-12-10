@@ -21,74 +21,42 @@ jobs:
           test "$(git -C vendor/cryptojuju-charts rev-parse FETCH_HEAD)" = ec8708a470f335d49286bf1edcd9ccde19ce68b5
           git -C vendor/cryptojuju-charts checkout -q --detach FETCH_HEAD
           npm install --prefix vendor/cryptojuju-charts/backtest/agents/render --no-audit --no-fund
-      - name: Verify both ATOM windows and composite evidence
+      - name: Diagnose new ATOM 15m window without writes
         run: |
           node --input-type=module <<'NODE'
-          import {createHash} from 'node:crypto';
           import {cohort3Windows,cohort3Allowed} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
           import {fetchHourlyVerifiedWindow,summarizeHourlyFailure} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
           import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
-          import {compareBitunixReadbacks} from './vendor/cryptojuju-charts/backtest/agents/bitunix-readback-consistency.mjs';
           import {makeBitunixFetchPage} from './vendor/cryptojuju-charts/backtest/bitunix-adapter.mjs';
-          import {normalizeBitunixOpenEnvelope} from './vendor/cryptojuju-charts/backtest/ohlc-bitunix-open-envelope.mjs';
           import {validateHistoricalSource} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
-          const need=(x,m)=>{if(!x)throw Error(m)},sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
-          const jobs=cohort3Windows(),j15=jobs.find(j=>j.id==='378e78c686a8f7c7b8dc7454fb05ce78010310025ec5799ec74de4f858b8e249'),j30=jobs.find(j=>j.id==='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23');
-          need(j15?.symbol==='ATOMUSDT'&&j15.timeframe==='15m'&&j15.startMs===1712133900000&&j15.endMs===1712565900000&&j15.bars===480&&j30?.symbol==='ATOMUSDT'&&j30.timeframe==='30m'&&j30.startMs===1715592600000&&j30.endMs===1716456600000&&j30.bars===480,'SCOPE');
+          const need=(x,m)=>{if(!x)throw Error(m)};
+          const j=cohort3Windows().find(x=>x.id==='22bbd4d3c9a83a0d9f12f73881370ffc6f4aa80d3c8e37b5186f141bd011d29e');
+          need(j?.symbol==='ATOMUSDT'&&j.timeframe==='15m'&&j.startMs===1716885900000&&j.endMs===1717317900000&&j.bars===480,'SCOPE');
           const fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000),cache:'no-store',credentials:'omit'})});
-          const opts=j=>({symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,fetchPage,retries:1,expansionOnly:true,olderExpansionOnly:false,cohort3Only:true});
-          const show=x=>({status:x.status,reason:x.reason,quality:x.quality,issues:x.normalizationIssues?.slice(0,12),errors:x.requests?.filter(r=>r.error),rawSha:x.provenance?.rawSha256,derivedSha:x.provenance?.derivedSha256});
-          // Probe listing-edge context only; never request pre-listing anchors.
-          for(const anchorBars of [3,2,1]){
-            if(!cohort3Allowed(j15.symbol,j15.timeframe,j15.startMs,j15.endMs,anchorBars))continue;
-            const a=await fetchBitunixDataPilot({...opts(j15),anchorBars,pageBars:150});
-            console.log('CJ_ATOM_15M_DIAGNOSTIC '+JSON.stringify({window:j15,anchorBars,...show(a)}));
-            if(a.status!=='DATA_READY_FOR_RESEARCH_ONLY')continue;
-            const b=await fetchBitunixDataPilot({...opts(j15),anchorBars,pageBars:150});
-            const repeat=compareBitunixReadbacks(a,b);
-            const c=await fetchBitunixDataPilot({...opts(j15),anchorBars,pageBars:100});
-            const sort=x=>[...x.rawRows].sort((a,b)=>a.time-b.time);
-            need(repeat.status==='STABLE_TWO_READS'&&c.status==='DATA_READY_FOR_RESEARCH_ONLY'&&sha(sort(a))===sha(sort(c))&&a.provenance.derivedSha256===c.provenance.derivedSha256,'ATOM15_LAYOUT_OR_REPEAT');
-            const v=validateHistoricalSource(a,repeat,{expansionOnly:true,cohort3Only:true});
-            need(v.rows.length===480&&v.startMs===j15.startMs&&v.endMs===j15.endMs,'ATOM15_SCOPE');
-            console.log('CJ_ATOM_15M_PROOF '+JSON.stringify({window:j15,anchorBars,rawSha:v.rawSha,derivedSha:v.derivedSha,checkedBars:v.rows.length,noDatabase:true}));break;
+          const guardedFetch=async o=>{
+            need(o.symbol===j.symbol&&o.timeframe===j.timeframe&&o.closedBars===j.bars&&o.historicalEndExclusiveMs===j.endMs&&cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,o.anchorBars),'SCOPE');
+            return fetchBitunixDataPilot({...o,expansionOnly:true,olderExpansionOnly:false,cohort3Only:true});
+          };
+          for(const pageBars of [150,100,50]){
+            const z=await fetchHourlyVerifiedWindow({symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,fetchPage,pageBars,retries:1},{fetchWindow:guardedFetch,allowAnchorChain:true});
+            const step=900000,start=j.startMs-z.anchorBars*step;
+            const missing=Array.from({length:j.bars+z.anchorBars},(_,i)=>start+i*step).filter(t=>!z.first?.rawRows?.some(r=>r.time===t));
+            const result={window:j,pageBars,anchorBars:z.anchorBars,status:z.readback.status,quality:z.first?.quality,missing,diagnostic:summarizeHourlyFailure(z.first,z.readback),noDatabase:true};
+            if(z.readback.status==='STABLE_TWO_READS'){
+              const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,cohort3Only:true});
+              need(v.rows.length===480&&v.startMs===j.startMs&&v.endMs===j.endMs,'WINDOW');
+              console.log('CJ_ATOM_NEW15_PROOF '+JSON.stringify({...result,rawSha:v.rawSha,derivedSha:v.derivedSha}));break;
+            }
+            console.log('CJ_ATOM_NEW15_DIAGNOSTIC '+JSON.stringify(result));
+            if(pageBars===50&&missing.length<=4)for(const t of missing){
+              const probes=[];
+              for(const [interval,step,n] of [['15m',900000,5],['5m',300000,3],['1m',60000,15]]){
+                const s=interval==='15m'?t-2*step:t,e=s+n*step;
+                const a=await fetchPage({symbol:j.symbol,interval,startTime:s,endTime:e,limit:n}),b=await fetchPage({symbol:j.symbol,interval,startTime:s,endTime:e,limit:n});
+                const sort=x=>[...x].sort((a,b)=>a.time-b.time);
+                probes.push({interval,rows:a.length,present:a.some(x=>x.time===t),continuous:a.length===n&&sort(a).every((x,i)=>x.time===s+i*step),stable:JSON.stringify(sort(a))===JSON.stringify(sort(b))});
+              }
+              console.log('CJ_ATOM_NEW15_GAP '+JSON.stringify({time:t,utc:new Date(t).toISOString(),probes,noDatabase:true}));
+            }
           }
-          const gap=1716085800000,step=1800000,fineStep=900000,start=j30.startMs-3*step,end=j30.endMs;
-          const get=async (interval,s,e,limit)=>fetchPage({symbol:'ATOMUSDT',interval,startTime:s,endTime:e,limit});
-          const fields=['open','high','low','close','volume'];
-          const num=r=>({time:r.time,...Object.fromEntries(fields.map(k=>[k,Number(r[k])]))});
-          const aggregate=(a,b)=>({time:a.time,open:a.open,high:Math.max(a.high,b.high),low:Math.min(a.low,b.low),close:b.close,volume:a.volume+b.volume});
-          const native=async size=>{let rows=[];for(let s=start;s<end;s+=size*step){const e=Math.min(s+size*step,end);rows.push(...await get('30m',s,e,(e-s)/step));}return rows.sort((a,b)=>a.time-b.time);};
-          const fine=async()=> (await get('15m',gap-3*step,gap+3*step,12)).sort((a,b)=>a.time-b.time);
-          const a=await native(150),b=await native(100),f=await fine(),g=await fine();
-          const expected=Array.from({length:483},(_,i)=>start+i*step).filter(t=>t!==gap);
-          need(a.length===482&&a.every((r,i)=>r.time===expected[i])&&sha(a)===sha(b),'ATOM30_NATIVE_LAYOUT');
-          need(f.length===12&&f.every((r,i)=>r.time===gap-3*step+i*fineStep)&&sha(f)===sha(g),'ATOM30_FINE_REPEAT');
-          const n=normalizeBitunixOpenEnvelope(f,{intervalMs:fineStep});
-          need(n.issues.length===0,'ATOM30_FINE_INVALID');
-          const x=n.candles.find(r=>r.time===gap),y=n.candles.find(r=>r.time===gap+fineStep);
-          const reconstructed=aggregate(x,y),merged=[...a.map(num),reconstructed].sort((a,b)=>a.time-b.time);
-          const v=normalizeBitunixOpenEnvelope(merged,{intervalMs:step});
-          need(v.issues.length===0&&v.candles.length===483,'ATOM30_COMPOSITE_INVALID');
-          const comparisons=[];
-          for(const t of [gap-2*step,gap-step,gap+step,gap+2*step]){
-            const q=n.candles.find(r=>r.time===t),p=n.candles.find(r=>r.time===t+fineStep),r=v.candles.find(r=>r.time===t);
-            const z=aggregate(q,p);
-            comparisons.push({time:t,ohlcEqual:['open','high','low','close'].every(k=>Math.abs(z[k]-r[k])<=1e-6),volumeDelta:z.volume-r.volume});
-          }
-          // Compare three different resolutions around the gap without overwriting native 30m.
-          const get5=async()=> (await get('5m',gap-3*step,gap+3*step,36)).sort((a,b)=>a.time-b.time);
-          const m=await get5(),m2=await get5();
-          const z5=normalizeBitunixOpenEnvelope(m,{intervalMs:300000});
-          const compareFine=[];
-          for(const t of [gap-2*step,gap-step,gap,gap+step,gap+2*step]){
-            const fifteen=n.candles.filter(r=>r.time>=t&&r.time<t+step);
-            const five=z5.candles.filter(r=>r.time>=t&&r.time<t+step);
-            const agg=rs=>rs.length?{time:rs[0].time,open:rs[0].open,high:Math.max(...rs.map(r=>r.high)),low:Math.min(...rs.map(r=>r.low)),close:rs.at(-1).close,volume:rs.reduce((s,r)=>s+r.volume,0)}:null;
-            compareFine.push({time:t,nativeRaw:a.find(r=>r.time===t)??null,nativeNormalized:v.candles.find(r=>r.time===t),aggregate15:agg(fifteen),aggregate5:agg(five),fiveCount:five.length,fifteenCount:fifteen.length});
-          }
-          console.log('CJ_ATOM_30M_CROSS_RESOLUTION '+JSON.stringify({fiveRows:m.length,fiveStable:sha(m)===sha(m2),fiveSha:sha(m),fiveIssues:z5.issues,compareFine,noDatabase:true,noSyntheticCandles:true}));
-          const accepted=v.candles.filter(r=>r.time>=j30.startMs);
-          need(accepted.length===480&&accepted.every((r,i)=>r.time===j30.startMs+i*step),'ATOM30_COMPOSITE_SCOPE');
-          console.log('CJ_ATOM_30M_COMPOSITE_PROOF '+JSON.stringify({window:j30,gap,nativeSha:sha(a),fineSha:sha(f),nativeCount:a.length,fineCount:f.length,rawFineAtGapSha:sha(f.filter(r=>r.time===gap||r.time===gap+fineStep)),reconstructed,comparisons,acceptedSha:sha(accepted),verifiedBars:accepted.length,noDatabase:true,explicitComposite:true,noSyntheticCandles:true}));
           NODE
