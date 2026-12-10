@@ -21,32 +21,42 @@ jobs:
           test "$(git -C vendor/cryptojuju-charts rev-parse FETCH_HEAD)" = ec8708a470f335d49286bf1edcd9ccde19ce68b5
           git -C vendor/cryptojuju-charts checkout -q --detach FETCH_HEAD
           npm install --prefix vendor/cryptojuju-charts/backtest/agents/render --no-audit --no-fund
-      - name: Verify exact source window without database
+      - name: Locate the missing native candle across alternate page sizes
         run: |
           node --input-type=module <<'NODE'
-          import {cohort3Windows,cohort3Allowed} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
-          import {fetchHourlyVerifiedWindow,summarizeHourlyFailure} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
-          import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
+          import {createHash} from 'node:crypto';
           import {makeBitunixFetchPage} from './vendor/cryptojuju-charts/backtest/bitunix-adapter.mjs';
-          import {validateHistoricalSource} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
-          const need=(x,m)=>{if(!x)throw Error(m)};
-          const j=cohort3Windows().find(x=>x.id==='fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23');
-          need(j?.symbol==='ATOMUSDT'&&j.timeframe==='30m'&&j.startMs===1715592600000&&j.endMs===1716456600000&&j.bars===480,'FROZEN_PLAN_MISMATCH');
+          const step=1800000,start=1715857200000,end=1716127200000,symbol='ATOMUSDT';
           const fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000),cache:'no-store',credentials:'omit'})});
-          const opts={symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,nowMs:Date.now(),historicalEndExclusiveMs:j.endMs,fetchPage,retries:1};
-          const guardedFetch=async o=>{
-            need(o.symbol===j.symbol&&o.timeframe===j.timeframe&&o.closedBars===j.bars&&o.historicalEndExclusiveMs===j.endMs&&cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,o.anchorBars),'SCOPE');
-            return fetchBitunixDataPilot({...o,expansionOnly:true,olderExpansionOnly:false,cohort3Only:true});
-          };
-          for(const allowAnchorChain of [false,true]){
-            const z=await fetchHourlyVerifiedWindow(opts,{fetchWindow:guardedFetch,allowAnchorChain});
-            const result={window:j,allowAnchorChain,anchorBars:z.anchorBars,status:z.readback.status,quality:z.first?.quality,diagnostic:summarizeHourlyFailure(z.first,z.readback),attempts:z.attempts.map(a=>({anchorBars:a.anchorBars,quality:a.first.quality,issues:a.first.normalizationIssues?.slice(0,12).map(x=>({time:x.time,reason:x.reason,previousClose:x.previousClose}))})),noDatabase:true,noTrading:true};
-            if(z.readback.status==='STABLE_TWO_READS'){
-              const v=validateHistoricalSource(z.first,z.readback,{expansionOnly:true,olderExpansionOnly:false,cohort3Only:true});
-              need(v.symbol===j.symbol&&v.timeframe===j.timeframe&&v.startMs===j.startMs&&v.endMs===j.endMs&&v.rows.length===480,'EXACT_PROOF');
-              result.rawSha=z.first.provenance.rawSha256;result.derivedSha=z.first.provenance.derivedSha256;result.verifiedBars=v.rows.length;
-              console.log('CJ_ATOM_SOURCE_PROOF '+JSON.stringify(result));break;
+          const sha=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex');
+          const missing=rows=>Array.from({length:150},(_,i)=>start+i*step).filter(t=>!rows.some(r=>r.time===t));
+          const results=[];
+          for(const limit of [150,50,10]){
+            const rows=[];
+            for(let s=start;s<end;s+=limit*step){
+              const e=Math.min(s+limit*step,end);
+              rows.push(...await fetchPage({symbol,interval:'30m',startTime:s,endTime:e,limit:(e-s)/step}));
             }
-            console.log('CJ_ATOM_SOURCE_DIAGNOSTIC '+JSON.stringify(result));
+            rows.sort((a,b)=>a.time-b.time);
+            results.push({limit,rows,missing:missing(rows),unique:new Set(rows.map(r=>r.time)).size});
           }
+          const common=results[0].rows.every(r=>results.slice(1).every(x=>JSON.stringify(x.rows.find(v=>v.time===r.time))===JSON.stringify(r)));
+          const candidates=[...new Set(results.flatMap(x=>x.missing))];
+          const targeted=[];
+          for(const t of candidates){
+            const native=[];
+            for(const span of [3,5,9]){
+              const s=t-(Math.floor(span/2))*step,e=s+span*step;
+              const rows=await fetchPage({symbol,interval:'30m',startTime:s,endTime:e,limit:span});
+              native.push({span,present:rows.some(r=>r.time===t),returned:rows.length});
+            }
+            const fine=[];
+            for(let i=0;i<2;i++){
+              const rows=await fetchPage({symbol,interval:'15m',startTime:t,endTime:t+step,limit:2});
+              rows.sort((a,b)=>a.time-b.time);
+              fine.push({times:rows.map(r=>r.time),sha:sha(rows),count:rows.length});
+            }
+            targeted.push({time:t,utc:new Date(t).toISOString(),native,fine});
+          }
+          console.log('CJ_ATOM_GAP_PROBE '+JSON.stringify({results:results.map(({rows,...r})=>({...r,count:rows.length,sha:sha(rows)})),overlapUnchanged:common,targeted,noDatabase:true,noSyntheticCandles:true,noTrading:true}));
           NODE
