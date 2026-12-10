@@ -59,3 +59,42 @@ jobs:
             console.log('CJ_BITUNIX_RETRY_READOUT_CI_PASS readOnly=true exactIds=true preservedOriginals=true');
           }finally{await db.end()}
           NODE
+      - run: bash scripts/prepare-research.sh
+      - run: node --check atom-second15-targeted-repair.mjs
+      - run: node --check atom-new15-composite-repair.mjs
+      - name: Both exact repair paths against real Bitunix and isolated PostgreSQL
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import pg from 'pg';
+          import {initializeHistoricalLibrary} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          import {runAtomSecond15Repair,ID as nativeId} from './atom-second15-targeted-repair.mjs';
+          import {runAtomNew15Repair,captureAtomNew15Evidence,replayAtomNew15Evidence,ID as compositeId,KIND} from './atom-new15-composite-repair.mjs';
+          import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
+          const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
+          try{
+            await initializeHistoricalLibrary(db);
+            await db.query("ALTER TABLE cj_l6_expansion_windows ADD COLUMN inserted_bars integer NOT NULL DEFAULT 0, ADD COLUMN lease_token text");
+            await db.query("UPDATE cj_l6_expansion_windows SET id=$1,start_ms=1715589900000,end_ms=1716021900000,error='EXPANSION_SOURCE_ONE_OR_BOTH_SNAPSHOTS_NOT_VERIFIED' WHERE id=$2",[nativeId,'d'.repeat(64)]);
+            const snap=async()=>(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id NOT IN ($1,$2) ORDER BY id',[nativeId,compositeId])).rows;
+            const before=await snap();
+            const evidence=await captureAtomNew15Evidence();
+            const p=replayAtomNew15Evidence(evidence);
+            assert.equal(p.rows.length,480);assert.equal(p.recovered.length,2);
+            assert.throws(()=>replayAtomNew15Evidence({...evidence,nativeA:evidence.nativeA.slice(1)}));
+            const n=await runAtomSecond15Repair(db);
+            assert.equal(n.status,'ATOM_SECOND15_CANONICAL_VERIFIED');assert.equal(n.checkedBars,480);
+            const c=await runAtomNew15Repair(db,{capture:async()=>evidence});
+            assert.equal(c.status,'ATOM_NEW15_COMPOSITE_CANONICAL_VERIFIED');assert.equal(c.checkedBars,480);
+            const state=await readRetrySnapshot(db);assert.equal(state.retryCount,0);assert.equal(state.blockedCount,0);
+            assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_historical_candles')).rows[0].n,960);
+            assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_historical_source_receipts WHERE status=$1',[KIND])).rows[0].n,1);
+            assert.deepEqual(await snap(),before);
+            assert.equal((await runAtomNew15Repair(db,{capture:async()=>{throw Error('NO_REPEAT')}})).status,'ATOM_NEW15_ALREADY_VERIFIED');
+            assert.equal((await runAtomSecond15Repair(db,{fetchWindow:async()=>{throw Error('NO_REPEAT')}})).status,'ATOM_SECOND15_ALREADY_VERIFIED');
+            console.log('CJ_ATOM_REMAINING_PG_PASS '+JSON.stringify({native:n,composite:c,remainingRetries:state.retryCount,originalsPreserved:true,productionWrites:false}));
+          }finally{await db.end()}
+          NODE
+      - run: node --test vector-human-review-admission.test.mjs vector-technical-signatures.test.mjs vector-review-expansion.test.mjs vector-post-archive-preflight.test.mjs vector-signal-mismatch.test.mjs vector-post-archive-signatures.test.mjs technical-learning.test.mjs atelier-private-health.test.mjs four-agent-historical-profiles.test.mjs
