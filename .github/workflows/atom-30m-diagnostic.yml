@@ -76,6 +76,18 @@ jobs:
             const z=aggregate(q,p);
             comparisons.push({time:t,ohlcEqual:['open','high','low','close'].every(k=>Math.abs(z[k]-r[k])<=1e-6),volumeDelta:z.volume-r.volume});
           }
+          // Compare three different resolutions around the gap without overwriting native 30m.
+          const get5=async()=> (await get('5m',gap-3*step,gap+3*step,36)).sort((a,b)=>a.time-b.time);
+          const m=await get5(),m2=await get5();
+          const z5=normalizeBitunixOpenEnvelope(m,{intervalMs:300000});
+          const compareFine=[];
+          for(const t of [gap-2*step,gap-step,gap,gap+step,gap+2*step]){
+            const fifteen=n.candles.filter(r=>r.time>=t&&r.time<t+step);
+            const five=z5.candles.filter(r=>r.time>=t&&r.time<t+step);
+            const agg=rs=>rs.length?{time:rs[0].time,open:rs[0].open,high:Math.max(...rs.map(r=>r.high)),low:Math.min(...rs.map(r=>r.low)),close:rs.at(-1).close,volume:rs.reduce((s,r)=>s+r.volume,0)}:null;
+            compareFine.push({time:t,nativeRaw:a.find(r=>r.time===t)??null,nativeNormalized:v.candles.find(r=>r.time===t),aggregate15:agg(fifteen),aggregate5:agg(five),fiveCount:five.length,fifteenCount:fifteen.length});
+          }
+          console.log('CJ_ATOM_30M_CROSS_RESOLUTION '+JSON.stringify({fiveRows:m.length,fiveStable:sha(m)===sha(m2),fiveSha:sha(m),fiveIssues:z5.issues,compareFine,noDatabase:true,noSyntheticCandles:true}));
           const accepted=v.candles.filter(r=>r.time>=j30.startMs);
           need(accepted.length===480&&accepted.every((r,i)=>r.time===j30.startMs+i*step),'ATOM30_COMPOSITE_SCOPE');
           console.log('CJ_ATOM_30M_COMPOSITE_PROOF '+JSON.stringify({window:j30,gap,nativeSha:sha(a),fineSha:sha(f),nativeCount:a.length,fineCount:f.length,rawFineAtGapSha:sha(f.filter(r=>r.time===gap||r.time===gap+fineStep)),reconstructed,comparisons,acceptedSha:sha(accepted),verifiedBars:accepted.length,noDatabase:true,explicitComposite:true,noSyntheticCandles:true}));
