@@ -76,7 +76,14 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
+    let retryReadoutAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
+      if(Date.now()-retryReadoutAt>=3600000){
+        retryReadoutAt=Date.now();
+        try{const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          console.log('CJ_BITUNIX_RETRY_READOUT '+JSON.stringify(await readRetrySnapshot(db)));
+        }catch(e){console.error('CJ_BITUNIX_RETRY_READOUT {"status":"UNAVAILABLE","readOnly":true}');}
+      }
       if(!atom15Terminal&&Date.now()-atom15LastAttempt>=3600000){
         atom15LastAttempt=Date.now();
         try{const {runAtom15Repair}=await import('./atom-15m-targeted-repair.mjs');
