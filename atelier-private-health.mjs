@@ -1,6 +1,7 @@
 /* Independent, private health readout. Existing immutable DB receipts only.
  * No log service, no arbitrary SQL, no raw annotations, no write access. */
 import {createHash,timingSafeEqual} from 'node:crypto';
+import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
 export const PATH='/internal/atelier/health';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const need=(x,m)=>{if(!x)throw Error(m)};
@@ -41,8 +42,9 @@ export async function readHealth(pool,{now=Date.now(),commit=process.env.RENDER_
   if(await exists('cj_l6_foreman_observations')){const r=await db.query('SELECT slot,created_at,trim(report_sha256) AS sha,report FROM cj_l6_foreman_observations ORDER BY slot DESC LIMIT 1');if(r.rowCount)foreman=summarizeForeman(r.rows[0],now);}
   if(await exists('cj_vector_post_archive_signatures')){const r=await db.query('SELECT pair,trim(report_sha) AS sha,report FROM cj_vector_post_archive_signatures WHERE protocol=$1 AND inventory_sha=$2 ORDER BY pair LIMIT 11',[POST,INVENTORY]);postArchive=summarizePost(r.rows);}
   if(await exists('cj_technical_learning_reports')){const r=await db.query("SELECT created_at,trim(evidence_sha) AS evidence,trim(report_sha) AS sha,report FROM cj_technical_learning_reports WHERE protocol=$1 AND indicator='vector' ORDER BY created_at DESC LIMIT 1",[LEARN]);if(r.rowCount)learning=summarizeLearning(r.rows[0]);}
+  const bitunixRetries=await readRetrySnapshot(db);
   await db.query('COMMIT');tx=false;
-  const body={protocol:'CJ_PRIVATE_HEALTH_V1',generatedAt:new Date(now).toISOString(),commit:typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit)?commit:null,dbBytes:n(Number(size.rows[0]?.bytes)),foreman,postArchive,learning,coverage:{foreman:foreman?.fresh?'FRESH':foreman?'STALE':'UNAVAILABLE',postArchive:postArchive?'VERIFIED_RECEIPTS':'UNAVAILABLE',learning:learning?'VERIFIED_RECEIPT':'UNAVAILABLE'},noTrading:true,readOnly:true};
+  const body={protocol:'CJ_PRIVATE_HEALTH_V1',generatedAt:new Date(now).toISOString(),commit:typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit)?commit:null,dbBytes:n(Number(size.rows[0]?.bytes)),foreman,postArchive,learning,bitunixRetries,coverage:{foreman:foreman?.fresh?'FRESH':foreman?'STALE':'UNAVAILABLE',postArchive:postArchive?'VERIFIED_RECEIPTS':'UNAVAILABLE',learning:learning?'VERIFIED_RECEIPT':'UNAVAILABLE'},noTrading:true,readOnly:true};
   return {...body,reportSha256:sha(JSON.stringify(body))};
  }catch(e){if(tx)try{await db.query('ROLLBACK')}catch{discard=true;}throw e;}finally{db.release(discard);}
 }
