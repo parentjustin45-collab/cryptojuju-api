@@ -95,6 +95,8 @@ export function evaluateFrank(bars,config,warmup,baselineSha){
   }
  }
  const sum=k=>Object.values(byTag).reduce((n,g)=>n+g[k],0);
+ // Compact immutable audit trail, including cancelled alerts. ID derivable from protocol, anchor, side, tag.
+ const ledgerRows=[...ledger.values()].map(p=>[p.anchorTime,p.side,p.tag,p.status,p.resolvedTime??null,p.resolutionAge??null]);
  need(sum('provisional')===sum('confirmed')+sum('invalidated')+sum('unresolved'),'FRANK_ACCOUNTING');
- return {protocol:PROTOCOL,trainingBars:bars.length,warmup,prefixChecks:2,baselineParity:true,byTag,provisional:sum('provisional'),confirmed:sum('confirmed'),invalidated:sum('invalidated'),unresolved:sum('unresolved'),exactMatches:sum('exactMatches'),changedTypeOrReference:sum('changedTypeOrReference'),originalConfirmed:realEligible.length,originalNotAnticipated:realEligible.length-matched.size,ledgerSha256:sha(JSON.stringify([...ledger.values()])),...POLICY};
+ return {protocol:PROTOCOL,trainingBars:bars.length,warmup,prefixChecks:2,baselineParity:true,byTag,provisional:sum('provisional'),confirmed:sum('confirmed'),invalidated:sum('invalidated'),unresolved:sum('unresolved'),exactMatches:sum('exactMatches'),changedTypeOrReference:sum('changedTypeOrReference'),originalConfirmed:realEligible.length,originalNotAnticipated:realEligible.length-matched.size,ledgerColumns:['anchorTime','side','tag','status','resolvedTime','resolutionAge'],ledgerRows,ledgerSha256:sha(JSON.stringify(ledgerRows)),...POLICY};
 }
