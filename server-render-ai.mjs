@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0;
+    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -144,6 +144,22 @@ await startCombinedServer({createApp:async()=>{
           }
           console.log('CJ_V6_SELECTION {"status":"V6_SELECTION_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_V6_SELECTION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_SELECTION_FAILED',noTrading:true}));}
+      }
+      // At most one seven-variant case per hour; existing idle hook only.
+      if(v6SelectionDone&&!v6CampaignDone&&Date.now()-v6CampaignAt>=3600000){
+        v6CampaignAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runV6Campaign}=await import('./v6-seven-training-campaign.mjs');
+            const r=await runV6Campaign(db,{approved:true});
+            console.log('CJ_V6_TRAINING '+JSON.stringify(r));
+            v6CampaignDone=r.status==='V6_CAMPAIGN_COMPLETE';
+            return;
+          }
+          console.log('CJ_V6_TRAINING {"status":"V6_CAMPAIGN_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_V6_TRAINING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_CAMPAIGN_FAILED',noTrading:true}));}
       }
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
