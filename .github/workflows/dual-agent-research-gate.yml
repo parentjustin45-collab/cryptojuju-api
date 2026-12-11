@@ -1,0 +1,19 @@
+name: Frank and Vector research gate
+on:
+  push:
+    branches: ['research/frank-current-vector-timing-2026-12-11']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - run: node --test dual-agent-research.test.mjs v6-seven-prototypes.test.mjs v6-candidate-selection.test.mjs five-agent-evidence-synthesis.test.mjs technical-learning.test.mjs four-agent-historical-profiles.test.mjs atelier-private-health.test.mjs
