@@ -1,0 +1,21 @@
+name: V6 candidate selection gate
+on:
+  push:
+    branches: ['research/v6-candidate-selection-2026-12-11']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: node --check server-render-ai.mjs
+      - run: node --check v6-candidate-selection.mjs
+      - run: node --test v6-candidate-selection.test.mjs five-agent-evidence-synthesis.test.mjs atelier-private-health.test.mjs
+      - run: bash scripts/prepare-research.sh
+      - run: node --test technical-learning.test.mjs four-agent-historical-profiles.test.mjs vector-post-archive-signatures.test.mjs
