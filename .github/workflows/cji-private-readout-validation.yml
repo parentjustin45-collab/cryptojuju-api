@@ -1,0 +1,21 @@
+name: CJI private readout validation
+on:
+  push:
+    branches: [research/cji-private-readout-v1]
+    paths: ['.github/workflows/cji-private-readout-validation.yml','cji-private-readout.mjs','cji-private-readout.test.mjs','server-render-ai.mjs']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --check server-render-ai.mjs
+      - run: node --test cji-private-readout.test.mjs atelier-private-health.test.mjs call-review-ingress.test.mjs
