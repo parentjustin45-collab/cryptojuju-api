@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0;
+    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -128,6 +128,22 @@ await startCombinedServer({createApp:async()=>{
           }
           console.log('CJ_FIVE_AGENT_SYNTHESIS {"status":"SYNTHESIS_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_FIVE_AGENT_SYNTHESIS '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SYNTHESIS_FAILED',noTrading:true}));}
+      }
+      // Bounded, immutable research selection; no live tuning or holdout access.
+      if(synthesisDone&&!v6SelectionDone&&Date.now()-v6SelectionAt>=3600000){
+        v6SelectionAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runV6Selection}=await import('./v6-candidate-selection.mjs');
+            const r=await runV6Selection(db,{approved:true});
+            console.log('CJ_V6_SELECTION '+JSON.stringify(r));
+            v6SelectionDone=['V6_SELECTION_VERIFIED','V6_SELECTION_ALREADY_VERIFIED'].includes(r.status);
+            return;
+          }
+          console.log('CJ_V6_SELECTION {"status":"V6_SELECTION_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_V6_SELECTION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_SELECTION_FAILED',noTrading:true}));}
       }
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
