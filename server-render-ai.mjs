@@ -60,6 +60,12 @@ await startCombinedServer({createApp:async()=>{
     combined.app=health.app;
     console.log('CJ_PRIVATE_HEALTH {"status":"AUTHENTICATED_ROUTE_CONFIGURED"}');
   }
+  // CJI uses separate read-only credentials, stays disabled unless explicitly enabled.
+  if(process.env.CJI_READOUT_ENABLED==='1'&&/^[a-f0-9]{64}$/.test(process.env.CJI_READOUT_SECRET||'')&&process.env.CJI_READOUT_DSN&&process.env.CJI_READOUT_DSN!==process.env.DATABASE_URL&&process.env.CJI_READOUT_SECRET!==process.env.CJ_HEALTH_READ_SECRET&&process.env.CJI_READOUT_SECRET!==process.env.CJ_CALL_REVIEW_SERVICE_SECRET){
+    const {createCjiIngress}=await import('./cji-private-readout.mjs');
+    const cjiPool=new pg.Pool({connectionString:process.env.CJI_READOUT_DSN,max:1,connectionTimeoutMillis:1500,statement_timeout:2000,idleTimeoutMillis:5000,application_name:'cji_private_readout'});
+    combined.app=createCjiIngress(express,combined.app,{pool:cjiPool,secret:process.env.CJI_READOUT_SECRET,enabled:true}).app;
+  }
   // Historical migration completed on 2026-11-24. Closed by default.
   // Reopening requires an explicit environment flag and a redeploy.
   if(process.env.CJ_LEGACY_IMPORT_ENABLED==='1')
