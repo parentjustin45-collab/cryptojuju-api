@@ -23,8 +23,6 @@ jobs:
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
-    env:
-      CJ_TEST_POSTGRES_URL: postgresql://cji_test:disposable-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/cji_gateway_test
     steps:
       - uses: actions/checkout@v4
         with:
@@ -34,4 +32,7 @@ jobs:
           node-version: '22'
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: node --check server-render-ai.mjs
-      - run: node --test cji-private-readout.test.mjs atelier-private-health.test.mjs call-review-ingress.test.mjs cji-private-readout-postgres.test.mjs
+      - name: Run gateway and annotation regression
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://cji_test:disposable-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/cji_gateway_test
+        run: node --test cji-private-readout.test.mjs atelier-private-health.test.mjs call-review-ingress.test.mjs cji-private-readout-postgres.test.mjs
