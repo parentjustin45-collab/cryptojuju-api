@@ -1,0 +1,40 @@
+name: CJI private readout validation
+on:
+  push:
+    branches: [research/cji-integration-v2]
+    paths: ['.github/workflows/cji-private-readout-validation.yml','cji-private-readout.mjs','cji-private-readout.test.mjs','cji-private-readout-postgres.test.mjs','server-render-ai.mjs']
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: cji_test
+          POSTGRES_PASSWORD: disposable-test-only
+          POSTGRES_DB: cji_gateway_test
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U cji_test -d cji_gateway_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: node --check server-render-ai.mjs
+      - name: Run gateway and annotation regression
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://cji_test:disposable-test-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/cji_gateway_test
+        run: node --test cji-private-readout.test.mjs atelier-private-health.test.mjs call-review-ingress.test.mjs cji-private-readout-postgres.test.mjs
+      - name: Verify existing backup safety
+        run: node --test backup-b2.test.mjs backup-guardian.test.mjs
