@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0;
+    let retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -160,6 +160,25 @@ await startCombinedServer({createApp:async()=>{
           }
           console.log('CJ_V6_TRAINING {"status":"V6_CAMPAIGN_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_V6_TRAINING '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_CAMPAIGN_FAILED',noTrading:true}));}
+      }
+      // Keep V6 priority above. Use a separate available slot for one bounded
+      // auxiliary mission; never run Frank and Vector or another new case together.
+      if(v6SelectionDone&&((!vectorTimingDone&&Date.now()-vectorTimingAt>=3600000)||(!frankLifecycleDone&&Date.now()-frankLifecycleAt>=3600000))){
+        const mission=!vectorTimingDone&&Date.now()-vectorTimingAt>=3600000?'vector':'frank';
+        if(mission==='vector')vectorTimingAt=Date.now();else frankLifecycleAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runDualResearch}=await import('./dual-agent-research.mjs');
+            const r=await runDualResearch(db,{approved:true,mission});
+            console.log('CJ_DUAL_AGENT_RESEARCH '+JSON.stringify(r));
+            if(mission==='vector')vectorTimingDone=['VECTOR_TIMING_VERIFIED','VECTOR_TIMING_ALREADY_VERIFIED'].includes(r.status);
+            else frankLifecycleDone=r.status==='FRANK_LIFECYCLE_COMPLETE';
+            return;
+          }
+          console.log('CJ_DUAL_AGENT_RESEARCH '+JSON.stringify({status:'DUAL_WAIT_RETRY_CLOSURE',mission,noTrading:true}));
+        }catch(e){console.error('CJ_DUAL_AGENT_RESEARCH '+JSON.stringify({status:'BLOCKED',mission,code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'DUAL_RESEARCH_FAILED',noTrading:true}));}
       }
       try{const result=await runCandidateCampaign(db,{approved:true});console.log('CJ_BINANCE_CANDIDATE_CAMPAIGN '+JSON.stringify(result));
         if(result.status==='BINANCE_CANDIDATE_CAMPAIGN_COMPLETE'&&result.completedComparisons===525){
