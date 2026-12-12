@@ -1,0 +1,85 @@
+name: Cohort3 native automatic repair gate
+on:
+  push:
+    branches: ['repair/cohort3-native-auto-2026-12-12']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: retry_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - name: Verify actual new DOT window, refusal, backoff, isolation and replay-safe closure
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import pg from 'pg';
+          import {gunzipSync} from 'node:zlib';
+          import {createHash} from 'node:crypto';
+          import {initializeHistoricalLibrary} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          import {cohort3Windows,COHORT3_VERSION} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
+          import {runNativeAutoRepair,verifyNative,exactPlan,TARGET,ERROR} from './cohort3-native-auto-repair.mjs';
+          import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
+          const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
+          const target=cohort3Windows().find(j=>j.id===TARGET);
+          const old=cohort3Windows().find(j=>j.id==='2b18b7e4e1b6afd1c0223c066540e7f0449e61667032a9ba35a860f21f2bdc23');
+          const other=cohort3Windows().find(j=>j.symbol==='LINKUSDT'&&j.timeframe==='15m');
+          const row=j=>({id:j.id,protocol:COHORT3_VERSION,symbol:j.symbol,timeframe:j.timeframe,start_ms:j.startMs,end_ms:j.endMs,bars:j.bars});
+          try{
+            await initializeHistoricalLibrary(db);
+            await db.query("CREATE TABLE cj_l6_expansion_windows(id char(64) PRIMARY KEY,protocol text,symbol text,timeframe text,start_ms bigint,end_ms bigint,bars int,status text,attempts int,error text,lease_until timestamptz,updated_at timestamptz DEFAULT now(),source_sha256 char(64),inserted_bars int DEFAULT 0,lease_token text)");
+            const seed=async(j,status,error,due=true)=>db.query("INSERT INTO cj_l6_expansion_windows(id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error,lease_until) VALUES($1,$2,$3,$4,$5,$6,$7,$8,1,$9,now()+$10::interval)",[j.id,COHORT3_VERSION,j.symbol,j.timeframe,j.startMs,j.endMs,j.bars,status,error,due?'-1 hour':'1 hour']);
+            await seed(target,'RETRY',ERROR,false);
+            await seed(old,'VERIFIED',null);
+            await seed(other,'RETRY','EXPANSION_SOURCE_OHLC_PROVENANCE_OR_CONTINUITY_FAILED');
+            const snap=async()=>(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id<>$1 ORDER BY id',[TARGET])).rows;
+            const before=await snap();
+            assert.equal((await runNativeAutoRepair(null)).status,'AUTO_REPAIR_DISABLED');
+            assert.throws(()=>exactPlan({...row(target),bars:479}),/AUTO_REPAIR_QUEUE_SCOPE/);
+            assert.throws(()=>exactPlan(row(old)),/AUTO_REPAIR_QUEUE_SCOPE/);
+            assert.equal((await runNativeAutoRepair(db,{approved:true,fetchWindow:async()=>{throw Error('NO_FETCH')}})).status,'AUTO_REPAIR_NO_DUE_WINDOW');
+            await db.query("UPDATE cj_l6_expansion_windows SET lease_until=now()-interval '1 second' WHERE id=$1",[TARGET]);
+            const fail=await runNativeAutoRepair(db,{approved:true,fetchWindow:async()=>{throw Error('TEST_FETCH_FAILURE')}});
+            assert.equal(fail.status,'AUTO_REPAIR_UNRESOLVED');assert.equal(fail.queueStatus,'RETRY');assert.equal(fail.attempts,2);
+            assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_historical_candles')).rows[0].n,0);
+            assert.equal((await runNativeAutoRepair(db,{approved:true})).status,'AUTO_REPAIR_NO_DUE_WINDOW');
+            await db.query("UPDATE cj_l6_expansion_windows SET lease_until=now()-interval '1 second' WHERE id=$1",[TARGET]);
+            const r=await runNativeAutoRepair(db,{approved:true});
+            console.log('CJ_AUTO_REPAIR_REAL_SOURCE '+JSON.stringify(r));
+            assert.equal(r.status,'AUTO_REPAIR_CANONICAL_VERIFIED');assert.equal(r.checkedBars,480);assert.equal(r.attempts,3);
+            assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_historical_candles')).rows[0].n,480);
+            const e=(await db.query('SELECT first_gzip,repeat_gzip,trim(first_sha256) AS a,trim(repeat_sha256) AS b FROM cj_historical_backfill_evidence')).rows[0];
+            const a=gunzipSync(e.first_gzip),b=gunzipSync(e.repeat_gzip),sha=x=>createHash('sha256').update(x).digest('hex');
+            assert.equal(sha(a),e.a);assert.equal(sha(b),e.b);
+            const first=JSON.parse(a),second=JSON.parse(b).secondSnapshot;
+            assert.equal(verifyNative(target,first,second).v.derivedSha,r.derivedSha);
+            const bad=structuredClone(second);bad.rawRows[0].close=Number(bad.rawRows[0].close)+1;
+            assert.throws(()=>verifyNative(target,first,bad));
+            assert.deepEqual(await snap(),before);
+            assert.equal((await runNativeAutoRepair(db,{approved:true,fetchWindow:async()=>{throw Error('NO_REPEAT')}})).status,'AUTO_REPAIR_NO_DUE_WINDOW');
+            const s=await readRetrySnapshot(db);assert.equal(s.retryCount,1);assert.equal(s.remaining[0].id,other.id);
+            console.log('CJ_AUTO_REPAIR_PG_PASS '+JSON.stringify({repair:r,otherWindowPreserved:true,oldDotPreserved:true,backoffVerified:true,secondFullSnapshotArchived:true,productionWrites:false}));
+          }finally{await db.end()}
+          NODE
+      - run: node --test dual-agent-research.test.mjs v6-seven-prototypes.test.mjs atelier-private-health.test.mjs
