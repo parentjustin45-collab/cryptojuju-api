@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
+    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -125,6 +125,22 @@ await startCombinedServer({createApp:async()=>{
             console.log('CJ_BITUNIX_RETRY_READOUT '+JSON.stringify(await readRetrySnapshot(db)));
           }
         }catch(e){console.error('CJ_DOT15_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'DOT15_FAILED',noTrading:true}));}
+      }
+      // Native cohort3 retry-first recovery, one due window per ten-minute idle interval.
+      // Existing targeted repairs remain separate; never manufacture candles.
+      if(Date.now()-nativeAutoAt>=600000){
+        nativeAutoAt=Date.now();
+        try{
+          const {runNativeAutoRepair}=await import('./cohort3-native-auto-repair.mjs');
+          const r=await runNativeAutoRepair(db,{approved:true});
+          if(r.status!=='AUTO_REPAIR_NO_DUE_WINDOW')console.log('CJ_COHORT3_AUTO_REPAIR '+JSON.stringify(r));
+          if(r.status==='AUTO_REPAIR_CANONICAL_VERIFIED'){
+            const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+            console.log('CJ_BITUNIX_RETRY_READOUT '+JSON.stringify(await readRetrySnapshot(db)));
+            return;
+          }
+          if(r.status==='AUTO_REPAIR_UNRESOLVED')return;
+        }catch(e){console.error('CJ_COHORT3_AUTO_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'AUTO_REPAIR_FAILED',noTrading:true}));}
       }
       // One bounded synthesis of existing reports, only after retry closure.
       if(!synthesisDone&&remainingNativeDone&&remainingCompositeDone&&atom15Terminal&&atom30Terminal&&Date.now()-synthesisAt>=3600000){
