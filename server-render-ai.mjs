@@ -158,8 +158,9 @@ await startCombinedServer({createApp:async()=>{
           console.log('CJ_V6_SELECTION {"status":"V6_SELECTION_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_V6_SELECTION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_SELECTION_FAILED',noTrading:true}));}
       }
-      // At most one seven-variant case per hour; existing idle hook only.
-      if(v6SelectionDone&&!v6CampaignDone&&Date.now()-v6CampaignAt>=3600000){
+      // At most two seven-variant cases per hour; one case per available idle hook.
+      // Preserve retry closure, memory/storage guards and separate Frank slots.
+      if(v6SelectionDone&&!v6CampaignDone&&Date.now()-v6CampaignAt>=1800000){
         v6CampaignAt=Date.now();
         try{
           const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
