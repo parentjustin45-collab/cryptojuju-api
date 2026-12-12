@@ -1,0 +1,17 @@
+name: DOT15 source diagnostic
+on:
+  push:
+    branches: ['repair/dot15-2026-12-12']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: bash scripts/prepare-research.sh
+      - run: node dot15-diagnostic.mjs
