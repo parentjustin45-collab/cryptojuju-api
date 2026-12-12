@@ -59,7 +59,8 @@ export async function runNativeAutoRepair(db,{approved=false,fetchWindow=fetchBi
  }catch(e){
   const code=/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'AUTO_REPAIR_VALIDATION_FAILED';
   // Preserve safety, count failed attempts, follow original exponential backoff.
-  const r=await db.query("UPDATE cj_l6_expansion_windows SET status=CASE WHEN attempts>=5 THEN 'BLOCKED' ELSE 'RETRY' END,error=$3,lease_token=NULL,lease_until=now()+interval '1 hour'*power(2,LEAST(attempts-1,4)),updated_at=now() WHERE id=$1 AND lease_token=$2 RETURNING status",[j.id,token,ERROR]);
+  const conflict=/CONFLICT|READBACK|RECEIPT|SOURCE_KEY/.test(code);
+  const r=await db.query("UPDATE cj_l6_expansion_windows SET status=CASE WHEN attempts>=5 OR $4::boolean THEN 'BLOCKED' ELSE 'RETRY' END,error=$3,lease_token=NULL,lease_until=now()+interval '1 hour'*power(2,LEAST(attempts-1,4)),updated_at=now() WHERE id=$1 AND lease_token=$2 RETURNING status",[j.id,token,conflict?'HISTORICAL_OHLC_CONFLICT_OR_READBACK_MISSING':ERROR,conflict]);
   return {...base,status:'AUTO_REPAIR_UNRESOLVED',attempts,queueStatus:r.rows[0]?.status??'LEASE_LOST',code};
  }
 }
