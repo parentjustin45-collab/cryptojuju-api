@@ -1,0 +1,34 @@
+name: V6 cadence 14 gate
+on:
+  push:
+    branches: ['research/v6-cadence-14-2026-12-12']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - name: Verify only cadence hook changed; all previous safeguards unchanged
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readFileSync} from 'node:fs';
+          import {execFileSync} from 'node:child_process';
+          const current=readFileSync('server-render-ai.mjs','utf8');
+          execFileSync('git',['fetch','--depth=1','origin','e0543cfe9438b969066bc052903d6989e56b01ab']);
+          const baseline=execFileSync('git',['show','e0543cfe9438b969066bc052903d6989e56b01ab:server-render-ai.mjs'],{encoding:'utf8'});
+          const old='// At most one seven-variant case per hour; existing idle hook only.\n      if(v6SelectionDone&&!v6CampaignDone&&Date.now()-v6CampaignAt>=3600000){';
+          const replacement='// At most two seven-variant cases per hour; one case per available idle hook.\n      // Preserve retry closure, memory/storage guards and separate Frank slots.\n      if(v6SelectionDone&&!v6CampaignDone&&Date.now()-v6CampaignAt>=1800000){';
+          assert.ok(baseline.includes(old));
+          assert.equal(current,baseline.replace(old,replacement));
+          console.log('CJ_V6_CADENCE_GATE_PASS intervalMs=1800000 casesPerHour=2 variantsPerCase=7 existingGuardsUnchanged=true');
+          NODE
+      - run: node --test dual-agent-research.test.mjs v6-seven-prototypes.test.mjs atelier-private-health.test.mjs
