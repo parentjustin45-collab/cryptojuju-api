@@ -1,0 +1,62 @@
+name: DOT15 isolated repair gate
+on:
+  push:
+    branches: ['repair/dot15-2026-12-12']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: retry_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - name: Native DOT repair with real source and isolated database
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import pg from 'pg';
+          import {initializeHistoricalLibrary} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
+          import {runDot15Repair,ID} from './dot15-targeted-repair.mjs';
+          import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
+          const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
+          try{
+            await initializeHistoricalLibrary(db);
+            await db.query("CREATE TABLE cj_l6_expansion_windows(id char(64) PRIMARY KEY,protocol text,symbol text,timeframe text,start_ms bigint,end_ms bigint,bars int,status text,attempts int,error text,lease_until timestamptz,updated_at timestamptz DEFAULT now(),source_sha256 char(64),inserted_bars int DEFAULT 0,lease_token text)");
+            for(const [id,symbol,tf,start,end,status,error] of [[ID,'DOTUSDT','15m',1726317900000,1726749900000,'RETRY','EXPANSION_SOURCE_ONE_OR_BOTH_SNAPSHOTS_NOT_VERIFIED'],['378e78c686a8f7c7b8dc7454fb05ce78010310025ec5799ec74de4f858b8e249','ATOMUSDT','15m',1712133900000,1712565900000,'VERIFIED',null],['fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23','ATOMUSDT','30m',1715592600000,1716456600000,'VERIFIED',null]]){
+              await db.query("INSERT INTO cj_l6_expansion_windows(id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error,lease_until) VALUES($1,'CJ_BITUNIX_COHORT3_20261205_V1',$2,$3,$4,$5,480,$6,1,$7,now()-interval '1 hour')",[id,symbol,tf,start,end,status,error]);
+            }
+            const snap=async()=>(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id<>$1 ORDER BY id',[ID])).rows;
+            const before=await snap();
+            const pre=(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id=$1',[ID])).rows;
+            await assert.rejects(runDot15Repair(db,{fetchWindow:async()=>{throw Error('TEST_FETCH_FAILURE')}}),/TEST_FETCH_FAILURE/);
+            assert.deepEqual((await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id=$1',[ID])).rows,pre);
+            const r=await runDot15Repair(db);
+            assert.equal(r.status,'DOT15_CANONICAL_VERIFIED');assert.equal(r.checkedBars,480);
+            assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_historical_candles')).rows[0].n,480);
+            const state=await readRetrySnapshot(db);assert.equal(state.retryCount,0);assert.equal(state.blockedCount,0);
+            assert.deepEqual(await snap(),before);
+            assert.equal((await runDot15Repair(db,{fetchWindow:async()=>{throw Error('NO_REPEAT')}})).status,'DOT15_ALREADY_VERIFIED');
+            console.log('CJ_DOT15_PG_PASS '+JSON.stringify({repair:r,remainingRetries:state.retryCount,originalsPreserved:true,productionWrites:false}));
+          }finally{await db.end()}
+          NODE
+      - run: node --test dual-agent-research.test.mjs v6-seven-prototypes.test.mjs atelier-private-health.test.mjs
