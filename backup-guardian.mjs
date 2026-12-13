@@ -61,10 +61,13 @@ export async function createDump(path,env=process.env){
 }
 export async function uploadStream(s,stream,name,completed){
  need(Number.isSafeInteger(s.minimumPartSize)&&s.minimumPartSize<=PART,'BACKUP_PART_SIZE');
+ let fileId,finished=false;
+ async function startLarge(){
  const started=await s.api('b2_start_large_file',{bucketId:BUCKET_ID,fileName:name,contentType:'application/octet-stream',serverSideEncryption:{mode:'SSE-B2',algorithm:'AES256'}});
- const fileId=started.fileId;let finished=false;
- try{
+ fileId=started.fileId;
   need(started.bucketId===BUCKET_ID&&started.fileName===name&&typeof fileId==='string'&&started.serverSideEncryption?.mode==='SSE-B2','BACKUP_START_RECEIPT');
+ }
+ try{
   const hashes=[],digest=createHash('sha256');let size=0,used=0,buf=Buffer.allocUnsafe(PART);
   async function send(body){
    const partNumber=hashes.length+1,sha1=hash('sha1',body);
@@ -80,13 +83,14 @@ export async function uploadStream(s,stream,name,completed){
   for await(const chunk of stream){
    size+=chunk.length;need(size<=MAX,'BACKUP_SIZE_LIMIT');digest.update(chunk);
    for(let offset=0;offset<chunk.length;){
+    if(used===PART){if(!fileId)await startLarge();await send(buf);used=0;}
     const n=Math.min(PART-used,chunk.length-offset);chunk.copy(buf,used,offset,offset+n);used+=n;offset+=n;
-    if(used===PART){await send(buf);used=0;}
    }
   }
   await completed;need(size>0,'BACKUP_EMPTY');
-  if(used)await send(buf.subarray(0,used));
   const sha256=digest.digest('hex');
+  if(!fileId){const r=await uploadSmall(s,name,buf.subarray(0,used));need(r.sha256===sha256&&r.encryption==='SSE-B2','BACKUP_SMALL_RECEIPT');return {...r,parts:1};}
+  if(used)await send(buf.subarray(0,used));
   const end=await s.api('b2_finish_large_file',{fileId,partSha1Array:hashes});
   need(end.fileId===fileId&&end.bucketId===BUCKET_ID&&end.fileName===name&&end.contentLength===size&&end.serverSideEncryption?.mode==='SSE-B2','BACKUP_FINISH_RECEIPT');
   finished=true;return {name,bytes:size,sha256,fileId,parts:hashes.length,encryption:'SSE-B2',retention:end.fileRetention?.value?.mode??null};
