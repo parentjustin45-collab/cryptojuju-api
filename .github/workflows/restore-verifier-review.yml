@@ -1,0 +1,13 @@
+name: Restore verifier review
+on:
+  push:
+    branches: [backup/restore-verifier-review]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.restore-verifier -t restore-review .
+      - run: docker run --rm restore-review node --check /app/restore-verifier.mjs
+      - run: |
+          docker run --rm restore-review sh -ec 'initdb -D /restore/pgdata -A trust >/dev/null; pg_ctl -D /restore/pgdata -l /restore/log -o "-c listen_addresses= -k /restore/socket" -w start; export PGHOST=/restore/socket PGUSER=postgres; createdb fixture; psql -d fixture -v ON_ERROR_STOP=1 -c "CREATE TABLE candles AS SELECT generate_series(1,10000) AS id"; pg_dump -Fc -d fixture -f /restore/fixture.dump; createdb --maintenance-db=postgres restore_check; pg_restore --exit-on-error --no-owner --no-privileges -d restore_check /restore/fixture.dump; test "$(psql -d restore_check -Atc "SELECT count(*) FROM candles")" = 10000; pg_ctl -D /restore/pgdata -m fast stop'
