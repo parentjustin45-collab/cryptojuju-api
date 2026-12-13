@@ -21,10 +21,11 @@ jobs:
           import {createHash} from 'node:crypto';
           import {uploadStream} from './backup-guardian.mjs';
           import {BUCKET_ID} from './backup-b2.mjs';
-          const name='test.dump', fileId='mock-id', enc={mode:'SSE-B2'};
-          for (const mode of ['success','retry','failure','empty','dump-failure']) {
+          const name='cryptojuju/test.dump', fileId='mock-id', enc={mode:'SSE-B2'};
+          for (const mode of ['success','retry','failure','empty','dump-failure','small','exact']) {
             let bytes=0, attempts=0, cancelled=false, finished=false;
-            const s={minimumPartSize:5000000,api:async(op,args)=>{
+            const s={bucketId:BUCKET_ID,minimumPartSize:5000000,api:async(op,args)=>{
+              if(op==='b2_get_upload_url')return {uploadUrl:'https://pod-000.backblaze.com/b2api/v4/b2_upload_file',authorizationToken:'mock'};
               if(op==='b2_start_large_file')return {bucketId:BUCKET_ID,fileName:name,fileId,serverSideEncryption:enc};
               if(op==='b2_get_upload_part_url')return {uploadUrl:'https://pod-000.backblaze.com/b2api/v4/b2_upload_part',authorizationToken:'mock'};
               if(op==='b2_cancel_large_file'){cancelled=true;return {};}
@@ -37,15 +38,16 @@ jobs:
               const sha=createHash('sha1').update(body).digest('hex');
               assert.equal(h['X-Bz-Content-Sha1'],sha);
               bytes+=body.length;
+              if(h['X-Bz-File-Name']){finished=true;return new Response(JSON.stringify({bucketId:BUCKET_ID,fileName:name,fileId,contentLength:body.length,contentSha1:sha,serverSideEncryption:enc}),{status:200});}
               return new Response(JSON.stringify({fileId,partNumber:Number(h['X-Bz-Part-Number']),contentLength:body.length,contentSha1:sha}),{status:200});
             }};
-            const data=Buffer.alloc(mode==='empty'?0:17*1048576,42);
+            const data=Buffer.alloc(mode==='empty'?0:mode==='small'?1024:mode==='exact'?16*1048576:17*1048576,42);
             const completed=mode==='dump-failure'?Promise.reject(Error('dump failed')):Promise.resolve();
             completed.catch(()=>{});
             const p=uploadStream(s,Readable.from([data]),name,completed);
-            if(['success','retry'].includes(mode)){
-              const r=await p;assert.equal(r.bytes,data.length);assert.equal(r.sha256,createHash('sha256').update(data).digest('hex'));assert.equal(r.parts,2);assert.ok(finished&&!cancelled);
-            }else{await assert.rejects(p);assert.ok(cancelled&&!finished);}
+            if(['success','retry','small','exact'].includes(mode)){
+              const r=await p;assert.equal(r.bytes,data.length);assert.equal(r.sha256,createHash('sha256').update(data).digest('hex'));assert.equal(r.parts,['small','exact'].includes(mode)?1:2);assert.ok(finished&&!cancelled);
+            }else{await assert.rejects(p);assert.ok((mode==='empty'||cancelled)&&!finished);}
             console.log('PASS',mode);
           }
           JS
