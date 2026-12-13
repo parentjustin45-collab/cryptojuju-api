@@ -1,0 +1,6 @@
+FROM postgres:18-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends nodejs ca-certificates && rm -rf /var/lib/apt/lists/* && mkdir -p /restore/socket && chown -R postgres:postgres /restore
+COPY restore-verifier.mjs /app/restore-verifier.mjs
+USER postgres
+ENTRYPOINT []
+CMD ["sh", "-ec", "test -n \"$B2_RESTORE_KEY_ID\" && test -n \"$B2_RESTORE_APPLICATION_KEY\"; initdb -D /restore/pgdata -A trust >/dev/null; pg_ctl -D /restore/pgdata -l /restore/postgres.log -o '-c listen_addresses= -k /restore/socket' -w start >/dev/null; trap 'pg_ctl -D /restore/pgdata -m fast stop >/dev/null' EXIT; node /app/restore-verifier.mjs"]
