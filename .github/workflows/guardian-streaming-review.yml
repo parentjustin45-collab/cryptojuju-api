@@ -49,3 +49,18 @@ jobs:
             console.log('PASS',mode);
           }
           JS
+      - name: PostgreSQL 18 isolated archive and restore
+        run: |
+          docker run -d --name cj-test-pg -e POSTGRES_PASSWORD=test-only postgres:18-bookworm
+          trap 'docker rm -f cj-test-pg >/dev/null' EXIT
+          for i in $(seq 1 60); do
+            if docker exec cj-test-pg pg_isready -U postgres; then break; fi
+            sleep 2
+          done
+          docker exec cj-test-pg psql -U postgres -v ON_ERROR_STOP=1 -c "CREATE TABLE candles AS SELECT i, md5(i::text) AS value FROM generate_series(1,10000) i;"
+          docker exec -e PGOPTIONS='-c default_transaction_read_only=on' cj-test-pg pg_dump -U postgres --format=custom --compress=1 --no-password --lock-wait-timeout=10s > /tmp/cj-test.dump
+          docker exec -i cj-test-pg pg_restore --list < /tmp/cj-test.dump | grep 'TABLE DATA'
+          docker exec cj-test-pg createdb -U postgres restored
+          docker exec -i cj-test-pg pg_restore -U postgres --exit-on-error -d restored < /tmp/cj-test.dump
+          test "$(docker exec cj-test-pg psql -U postgres -d restored -Atc 'SELECT count(*) FROM candles WHERE value=md5(i::text)')" = 10000
+          echo 'PASS isolated PostgreSQL 18 restore'
