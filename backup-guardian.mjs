@@ -4,7 +4,7 @@ import {mkdtemp,rm,stat,open} from 'node:fs/promises';
 import {createReadStream} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {execFile} from 'node:child_process';
+import {execFile,spawn} from 'node:child_process';
 import {promisify} from 'node:util';
 import {authorize,uploadSmall,hash,json,BUCKET_ID} from './backup-b2.mjs';
 const exec=promisify(execFile),need=(v,m)=>{if(!v)throw Error(m)};
@@ -59,17 +59,66 @@ export async function createDump(path,env=process.env){
  need(toc.stdout.includes('TABLE DATA'),'BACKUP_TOC_EMPTY');
  return {snapshotStartedUtc:stamp,pgMajor:18,archiveListVerified:true};
 }
+export async function uploadStream(s,stream,name,completed){
+ need(Number.isSafeInteger(s.minimumPartSize)&&s.minimumPartSize<=PART,'BACKUP_PART_SIZE');
+ const started=await s.api('b2_start_large_file',{bucketId:BUCKET_ID,fileName:name,contentType:'application/octet-stream',serverSideEncryption:{mode:'SSE-B2',algorithm:'AES256'}});
+ const fileId=started.fileId;let finished=false;
+ try{
+  need(started.bucketId===BUCKET_ID&&started.fileName===name&&typeof fileId==='string'&&started.serverSideEncryption?.mode==='SSE-B2','BACKUP_START_RECEIPT');
+  const hashes=[],digest=createHash('sha256');let size=0,used=0,buf=Buffer.allocUnsafe(PART);
+  async function send(body){
+   const partNumber=hashes.length+1,sha1=hash('sha1',body);
+   for(let attempt=0;attempt<3;attempt++){
+    try{
+     const u=await s.api('b2_get_upload_part_url',{fileId});
+     const r=await json(s.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Length':String(body.length),'X-Bz-Part-Number':String(partNumber),'X-Bz-Content-Sha1':sha1},body});
+     need(r.fileId===fileId&&r.partNumber===partNumber&&r.contentLength===body.length&&r.contentSha1===sha1,'BACKUP_PART_RECEIPT');break;
+    }catch{if(attempt===2)throw Error('BACKUP_PART_FAILED');}
+   }
+   hashes.push(sha1);
+  }
+  for await(const chunk of stream){
+   size+=chunk.length;need(size<=MAX,'BACKUP_SIZE_LIMIT');digest.update(chunk);
+   for(let offset=0;offset<chunk.length;){
+    const n=Math.min(PART-used,chunk.length-offset);chunk.copy(buf,used,offset,offset+n);used+=n;offset+=n;
+    if(used===PART){await send(buf);used=0;}
+   }
+  }
+  await completed;need(size>0,'BACKUP_EMPTY');
+  if(used)await send(buf.subarray(0,used));
+  const sha256=digest.digest('hex');
+  const end=await s.api('b2_finish_large_file',{fileId,partSha1Array:hashes});
+  need(end.fileId===fileId&&end.bucketId===BUCKET_ID&&end.fileName===name&&end.contentLength===size&&end.serverSideEncryption?.mode==='SSE-B2','BACKUP_FINISH_RECEIPT');
+  finished=true;return {name,bytes:size,sha256,fileId,parts:hashes.length,encryption:'SSE-B2',retention:end.fileRetention?.value?.mode??null};
+ }finally{if(!finished&&typeof fileId==='string')try{await s.api('b2_cancel_large_file',{fileId});}catch{}}
+}
 export async function runBackup(env=process.env){
  need(env.CJ_BACKUP_FULL_ENABLED==='1'&&env.CJ_BACKUP_RETENTION_CONFIRMED==='1','BACKUP_NOT_APPROVED');
- const s=await authorize(env),dir=await mkdtemp(join(tmpdir(),'cj-backup-')),path=join(dir,'database.dump');
+ const s=await authorize(env);
+ need(typeof env.DATABASE_URL==='string'&&/^postgres(ql)?:\/\//.test(env.DATABASE_URL),'BACKUP_DB_CONFIG');
+ // Explicit libpq fields: a URI in PGDATABASE is not reliably expanded.
+ // Credentials are inherited only by the child, never passed in arguments.
+ let u;try{u=new URL(env.DATABASE_URL);}catch{throw Error('BACKUP_DB_URL');}
+ need(u.hostname&&u.username&&u.password&&u.pathname.length>1&&!u.hash,'BACKUP_DB_URL');
+ need([...u.searchParams.keys()].every(k=>k==='sslmode'),'BACKUP_DB_OPTIONS');
+ const ssl=u.searchParams.get('sslmode')??'prefer';
+ need(['disable','allow','prefer','require','verify-ca','verify-full'].includes(ssl),'BACKUP_DB_SSLMODE');
+ const childEnv={PATH:env.PATH,HOME:env.HOME,LANG:'C',PGHOST:u.hostname,PGPORT:u.port||'5432',PGUSER:decodeURIComponent(u.username),PGPASSWORD:decodeURIComponent(u.password),PGDATABASE:decodeURIComponent(u.pathname.slice(1)),PGSSLMODE:ssl,PGCONNECT_TIMEOUT:'15',PGAPPNAME:'cj_backup_guardian',PGOPTIONS:'-c default_transaction_read_only=on'};
+ const run=async(bin,args,timeout)=>{try{return await exec(bin,args,{env:childEnv,timeout,maxBuffer:4*1048576});}catch{throw Error('BACKUP_'+bin.toUpperCase()+'_FAILED');}};
+ const ver=await run('pg_dump',['--version'],10000);
+ need(/PostgreSQL\) 18\./.test(ver.stdout),'BACKUP_PG18_REQUIRED');
+ const stamp=new Date().toISOString();
+ const name='cryptojuju/postgresql/'+stamp.slice(0,10)+'/'+randomUUID()+'.dump';
+ const child=spawn('pg_dump',['--format=custom','--compress=1','--no-password','--lock-wait-timeout=10s'],{env:childEnv,stdio:['ignore','pipe','ignore']});
+ const completed=new Promise((resolve,reject)=>{child.once('error',()=>reject(Error('BACKUP_PG_DUMP_FAILED')));child.once('close',code=>code===0?resolve():reject(Error('BACKUP_PG_DUMP_FAILED')));});
+ completed.catch(()=>{});
+ const timer=setTimeout(()=>child.kill('SIGKILL'),45*60*1000);
  try{
-  const meta=await createDump(path,env);
-  const name='cryptojuju/postgresql/'+new Date().toISOString().slice(0,10)+'/'+randomUUID()+'.dump';
-  const receipt=await uploadArchive(s,path,name);
-  const manifest={protocol:'CJ_BACKUP_GUARDIAN_V1',...meta,archive:receipt,completedUtc:new Date().toISOString(),restoreVerified:false,scope:'entire configured PostgreSQL database, not cluster globals or Render secrets',clientSideEncrypted:false};
+  const receipt=await uploadStream(s,child.stdout,name,completed);
+  const manifest={protocol:'CJ_BACKUP_GUARDIAN_V2',snapshotStartedUtc:stamp,pgMajor:18,archive:receipt,completedUtc:new Date().toISOString(),archiveListVerified:false,restoreVerified:false,scope:'entire configured PostgreSQL database, not cluster globals or Render secrets',clientSideEncrypted:false};
   await uploadSmall(s,name+'.manifest.json',Buffer.from(JSON.stringify(manifest)),'application/json');
-  return {status:'BACKUP_UPLOAD_VERIFIED',bytes:receipt.bytes,sha256:receipt.sha256,object:name,parts:receipt.parts,archiveListVerified:true,restoreVerified:false};
- }finally{await rm(dir,{recursive:true,force:true});}
+  return {status:'BACKUP_UPLOAD_VERIFIED',bytes:receipt.bytes,sha256:receipt.sha256,object:name,parts:receipt.parts,archiveListVerified:false,restoreVerified:false};
+ }finally{clearTimeout(timer);if(child.exitCode===null)child.kill('SIGKILL');await completed.catch(()=>{});}
 }
 if(process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
  try{console.log('CJ_BACKUP_FULL '+JSON.stringify(await runBackup()));}
