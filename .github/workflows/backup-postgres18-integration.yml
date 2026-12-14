@@ -1,7 +1,7 @@
 name: Backup Guardian real PostgreSQL 18 admission
 on:
   push:
-    branches: ['backup/guardian-postgres18']
+    branches: ['backup/guardian-postgres18','backup/guardian-part-retry-v3']
 permissions:
   contents: read
 jobs:
