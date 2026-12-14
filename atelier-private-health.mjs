@@ -2,6 +2,9 @@
  * No log service, no arbitrary SQL, no raw annotations, no write access. */
 import {createHash,timingSafeEqual} from 'node:crypto';
 import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
+import {verifySaved,MANIFEST_SHA} from './v6-seven-training-campaign.mjs';
+import {plans} from './bitunix-v5-training-campaign.mjs';
+import {PROTOCOL as V6,SPECS} from './v6-seven-prototypes.mjs';
 export const PATH='/internal/atelier/health';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 const need=(x,m)=>{if(!x)throw Error(m)};
@@ -32,19 +35,35 @@ export function summarizePost(rows){
  need(pairs.size<=10&&cases.size<=75,'HEALTH_POST_COUNT');return {completedPairs:pairs.size,targetPairs:10,processedAnnotations:cases.size,targetAnnotations:75,complete:pairs.size===10&&cases.size===75,byStatus,signalMatched:Object.entries(byStatus).filter(([k])=>k.startsWith('MATCHED_HUMAN_')).reduce((a,[,v])=>a+v,0)};
 }
 export function summarizeLearning(row){const p=verified(row);need(p.protocol===LEARN&&p.indicator==='vector'&&p.evidenceSha256===row.evidence&&p.exploratoryOnly===true&&Array.isArray(p.hypotheses)&&typeof p.full==='boolean','HEALTH_LEARNING_SCOPE');return {reportSha256:row.sha,observedAt:iso(row.created_at),full:p.full,inputCount:n(p.inputCount),labels:counts(p.labels),excluded:counts(p.excluded),hypotheses:p.hypotheses.length,exploratoryOnly:true};}
+export function summarizeV6(rows){
+ const seen=new Set(), candidates=SPECS.map(s=>({id:s.id,agent:s.agent,side:s.side,feature:s.feature,results:[]}));
+ for(const row of rows){
+  const plan=plans.find(p=>p.symbol+'|'+p.timeframe===row.pair);
+  need(plan&&!seen.has(row.pair),'HEALTH_V6_PAIR');seen.add(row.pair);
+  const p=verifySaved(row,plan);
+  p.comparisons.forEach((c,i)=>{
+   const b=c.baseline.metrics,a=c.candidate.metrics;
+   const metrics=[b.precisionPct,a.precisionPct,b.coveragePct,a.coveragePct,b.missed,a.missed];
+   need(metrics.every(x=>x===null||n(x)!==null),'HEALTH_V6_METRIC');
+   candidates[i].results.push({pair:row.pair,baselinePrecision:b.precisionPct,candidatePrecision:a.precisionPct,baselineCoverage:b.coveragePct,candidateCoverage:a.coveragePct,baselineMissed:b.missed,candidateMissed:a.missed});
+  });
+ }
+ return {completedPairs:seen.size,targetPairs:25,completedComparisons:seen.size*7,targetComparisons:175,complete:seen.size===25,candidates,holdoutUsed:false,noPromotion:true};
+}
 export async function readHealth(pool,{now=Date.now(),commit=process.env.RENDER_GIT_COMMIT}={}){
  const db=await pool.connect();let tx=false,discard=false;
  try{
   await db.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');tx=true;
   const exists=async table=>Boolean((await db.query('SELECT to_regclass($1) AS t',['public.'+table])).rows[0]?.t);
   const size=await db.query('SELECT pg_database_size(current_database())::bigint AS bytes');
-  let foreman=null,postArchive=null,learning=null;
+  let foreman=null,postArchive=null,learning=null,v6=null;
   if(await exists('cj_l6_foreman_observations')){const r=await db.query('SELECT slot,created_at,trim(report_sha256) AS sha,report FROM cj_l6_foreman_observations ORDER BY slot DESC LIMIT 1');if(r.rowCount)foreman=summarizeForeman(r.rows[0],now);}
   if(await exists('cj_vector_post_archive_signatures')){const r=await db.query('SELECT pair,trim(report_sha) AS sha,report FROM cj_vector_post_archive_signatures WHERE protocol=$1 AND inventory_sha=$2 ORDER BY pair LIMIT 11',[POST,INVENTORY]);postArchive=summarizePost(r.rows);}
   if(await exists('cj_technical_learning_reports')){const r=await db.query("SELECT created_at,trim(evidence_sha) AS evidence,trim(report_sha) AS sha,report FROM cj_technical_learning_reports WHERE protocol=$1 AND indicator='vector' ORDER BY created_at DESC LIMIT 1",[LEARN]);if(r.rowCount)learning=summarizeLearning(r.rows[0]);}
+  if(await exists('cj_v6_training_reports')){const r=await db.query('SELECT pair,trim(report_sha) AS sha,report FROM cj_v6_training_reports WHERE protocol=$1 AND manifest_sha=$2 ORDER BY pair LIMIT 26',[V6,MANIFEST_SHA]);v6=summarizeV6(r.rows);}
   const bitunixRetries=await readRetrySnapshot(db);
   await db.query('COMMIT');tx=false;
-  const body={protocol:'CJ_PRIVATE_HEALTH_V1',generatedAt:new Date(now).toISOString(),commit:typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit)?commit:null,dbBytes:n(Number(size.rows[0]?.bytes)),foreman,postArchive,learning,bitunixRetries,coverage:{foreman:foreman?.fresh?'FRESH':foreman?'STALE':'UNAVAILABLE',postArchive:postArchive?'VERIFIED_RECEIPTS':'UNAVAILABLE',learning:learning?'VERIFIED_RECEIPT':'UNAVAILABLE'},noTrading:true,readOnly:true};
+  const body={protocol:'CJ_PRIVATE_HEALTH_V1',generatedAt:new Date(now).toISOString(),commit:typeof commit==='string'&&/^[a-f0-9]{40}$/.test(commit)?commit:null,dbBytes:n(Number(size.rows[0]?.bytes)),foreman,postArchive,learning,v6,bitunixRetries,coverage:{foreman:foreman?.fresh?'FRESH':foreman?'STALE':'UNAVAILABLE',postArchive:postArchive?'VERIFIED_RECEIPTS':'UNAVAILABLE',learning:learning?'VERIFIED_RECEIPT':'UNAVAILABLE'},noTrading:true,readOnly:true};
   return {...body,reportSha256:sha(JSON.stringify(body))};
  }catch(e){if(tx)try{await db.query('ROLLBACK')}catch{discard=true;}throw e;}finally{db.release(discard);}
 }
