@@ -9,6 +9,37 @@ import {promisify} from 'node:util';
 import {authorize,uploadSmall,hash,json,BUCKET_ID} from './backup-b2.mjs';
 const exec=promisify(execFile),need=(v,m)=>{if(!v)throw Error(m)};
 const PART=16*1048576,MAX=8*1024**3;
+
+// Retry only a numbered, immutable part. Never restart or duplicate a finished archive.
+export async function uploadVerifiedPart(s,fileId,partNumber,body,{sleep=ms=>new Promise(r=>setTimeout(r,ms)),random=Math.random,diagnostic=x=>console.log('CJ_BACKUP_PART '+JSON.stringify(x))}={}){
+ const sha1=hash('sha1',body),maxAttempts=6;
+ let u;
+ for(let attempt=1;attempt<=maxAttempts;attempt++){
+  let stage='GET_URL';
+  try{
+   if(!u)u=await s.api('b2_get_upload_part_url',{fileId});
+   stage='UPLOAD';
+   const r=await json(s.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Length':String(body.length),'X-Bz-Part-Number':String(partNumber),'X-Bz-Content-Sha1':sha1},body});
+   need(r.fileId===fileId&&r.partNumber===partNumber&&r.contentLength===body.length&&r.contentSha1===sha1,'BACKUP_PART_RECEIPT');
+   return sha1;
+  }catch(e){
+   const match=/^B2_HTTP_(\d{3})$/.exec(e?.message??'');
+   const status=match?Number(match[1]):null;
+   const code=status!==null?'HTTP_'+status:e?.message==='BACKUP_PART_RECEIPT'?'RECEIPT_MISMATCH':e?.message==='B2_UNTRUSTED_URL'?'UNTRUSTED_URL':e?.name==='TimeoutError'||e?.name==='AbortError'?'TIMEOUT':e instanceof TypeError?'NETWORK':'UNKNOWN';
+   const retryable=[408,429,500,502,503,504].includes(status)||(stage==='UPLOAD'&&status===401)||code==='TIMEOUT'||code==='NETWORK';
+   const retryAfter=Number.isFinite(e?.retryAfterMs)?e.retryAfterMs:0;
+   const retry=retryable&&attempt<maxAttempts&&retryAfter<=60000;
+   const delay=retry?Math.max(retryAfter,1000*2**(attempt-1)+Math.floor(random()*500)):0;
+   diagnostic({partNumber,attempt,stage,code,retry,delayMs:delay});
+   if(!retry)throw Error('BACKUP_PART_'+code);
+   // 429 upload throttling can reuse the target; other retryable failures refresh it.
+   if(!(stage==='UPLOAD'&&status===429))u=undefined;
+   await sleep(delay);
+  }
+ }
+ throw Error('BACKUP_PART_FAILED');
+}
+
 async function fingerprint(path){const h=createHash('sha256');for await(const b of createReadStream(path))h.update(b);return h.digest('hex');}
 export async function uploadArchive(s,path,name){
  const size=(await stat(path)).size;need(size>0&&size<=MAX,'BACKUP_SIZE_LIMIT');
@@ -23,15 +54,7 @@ export async function uploadArchive(s,path,name){
   while(offset<size){
    const n=Math.min(PART,size-offset),buf=Buffer.allocUnsafe(n);
    let p=0;while(p<n){const r=await f.read(buf,p,n-p,offset+p);need(r.bytesRead>0,'BACKUP_READ_TRUNCATED');p+=r.bytesRead;}
-   const partNumber=partSha1Array.length+1,sha1=hash('sha1',buf);
-   let verified=false;
-   for(let attempt=0;attempt<3&&!verified;attempt++){
-    try{
-     const u=await s.api('b2_get_upload_part_url',{fileId});
-     const r=await json(s.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Length':String(n),'X-Bz-Part-Number':String(partNumber),'X-Bz-Content-Sha1':sha1},body:buf});
-     need(r.fileId===fileId&&r.partNumber===partNumber&&r.contentLength===n&&r.contentSha1===sha1,'BACKUP_PART_RECEIPT');verified=true;
-    }catch{if(attempt===2)throw Error('BACKUP_PART_FAILED');}
-   }
+   const sha1=await uploadVerifiedPart(s,fileId,partSha1Array.length+1,buf);
    partSha1Array.push(sha1);check.update(buf);offset+=n;
   }
   need(check.digest('hex')===sha256,'BACKUP_LOCAL_SHA_CHANGED');
@@ -70,14 +93,7 @@ export async function uploadStream(s,stream,name,completed){
  try{
   const hashes=[],digest=createHash('sha256');let size=0,used=0,buf=Buffer.allocUnsafe(PART);
   async function send(body){
-   const partNumber=hashes.length+1,sha1=hash('sha1',body);
-   for(let attempt=0;attempt<3;attempt++){
-    try{
-     const u=await s.api('b2_get_upload_part_url',{fileId});
-     const r=await json(s.fetchImpl,u.uploadUrl,{method:'POST',headers:{Authorization:u.authorizationToken,'Content-Length':String(body.length),'X-Bz-Part-Number':String(partNumber),'X-Bz-Content-Sha1':sha1},body});
-     need(r.fileId===fileId&&r.partNumber===partNumber&&r.contentLength===body.length&&r.contentSha1===sha1,'BACKUP_PART_RECEIPT');break;
-    }catch{if(attempt===2)throw Error('BACKUP_PART_FAILED');}
-   }
+   const sha1=await uploadVerifiedPart(s,fileId,hashes.length+1,body);
    hashes.push(sha1);
   }
   for await(const chunk of stream){
