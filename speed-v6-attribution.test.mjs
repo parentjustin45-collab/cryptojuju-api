@@ -1,0 +1,18 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {plans} from './bitunix-v5-training-campaign.mjs';
+import {MANIFEST_SHA} from './v6-seven-training-campaign.mjs';
+import {PROTOCOL as V6,SPECS,SELECTION_SHA} from './v6-seven-prototypes.mjs';
+import {analyzeSpeed,saveSpeed,runSpeedAttribution} from './speed-v6-attribution.mjs';
+const sha=x=>createHash('sha256').update(x).digest('hex');
+const make=(change,cost,i)=>{
+ const long=40,short=60-change,trades=long+short,gross=8+change/10,net=gross-i*15;
+ return {cost,trades,wins:40,meanGrossBps:gross,meanNetBps:net,markedReturnPct:2+change,maxCloseDrawdownPct:30-change/10,feesFractionOfInitial:i*.05,slippageFractionOfInitial:i*.02,reversals:20,timeExits:trades-20,sides:{long:{trades:long,wins:20,netSum:long*net/10000},short:{trades:short,wins:20,netSum:short*net/10000}}};
+};
+const side=(change)=>({metrics:{precisionPct:40+change/10,coveragePct:50-change/10,missed:100+change},simulations:['zero','base','stress'].map((cost,i)=>make(change,cost,i))});
+function fixtures(){return plans.map(p=>{const pair=p.symbol+'|'+p.timeframe,comparisons=SPECS.map((s,i)=>({id:s.id,sourceId:s.sourceId,channel:s.channel,counts:{suppressed:10,target:20},baseline:side(0),candidate:side(i===1?10:5)}));const report=JSON.stringify({protocol:V6,selectionSha256:SELECTION_SHA,manifestSha256:MANIFEST_SHA,pair,trainingBars:p.trainingBars,warmup:p.warmup,baselineParity:true,prefixChecks:2,holdoutUsed:false,noPromotion:true,noTrading:true,liveSignalsChanged:false,comparisons});return {pair,sha:sha(report),report};});}
+test('50 paired comparisons, cost and direction accounting',()=>{const rows=fixtures(),r=analyzeSpeed(rows,rows);assert.equal(r.comparisons,50);assert.equal(r.candidates.length,2);const c=r.candidates.find(x=>x.tag==='bearHigh');assert.equal(c.byCost.base.netDelta.mean,1);assert.equal(c.byCost.base.grossDelta.mean,1);assert.equal(c.byCost.base.costReduction.mean,0);assert.equal(c.byCost.base.short.candidateTrades,1250);assert.equal(c.byCost.base.tradeDelta,-250);assert.equal(c.byTimeframe.length,5);assert.equal(c.bySymbol.length,5);assert.equal(r.noBacktestReplay,true);});
+test('reject altered receipt, invalid side count, incomplete campaign',()=>{const rows=fixtures();assert.throws(()=>analyzeSpeed(rows.slice(1),rows),/SPEED_RECEIPTS_25/);assert.throws(()=>analyzeSpeed([{...rows[0],sha:'bad'},...rows.slice(1)],rows),/SPEED_RECEIPT_PIN/);const p=JSON.parse(rows[0].report);p.comparisons[1].candidate.simulations[1].sides.long.trades++;const report=JSON.stringify(p);const bad=[{...rows[0],sha:sha(report),report},...rows.slice(1)];assert.throws(()=>analyzeSpeed(bad,bad),/SPEED_SIDE_ACCOUNTING/);});
+test('explicit approval',async()=>assert.equal((await runSpeedAttribution(null)).status,'SPEED_ATTRIBUTION_DISABLED'));
+test('isolated postgres immutable report',{skip:!process.env.CJ_TEST_POSTGRES_URL},async()=>{const {default:pg}=await import('pg');const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});try{const rows=fixtures(),r=analyzeSpeed(rows,rows),a=await saveSpeed(db,r),b=await saveSpeed(db,r);assert.equal(a.inserted,true);assert.equal(b.inserted,false);assert.equal(a.digest,b.digest);await assert.rejects(()=>saveSpeed(db,{...r,comparisons:51}),/SPEED_REPORT_READBACK/);assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_speed_v6_attribution')).rows[0].n,1);console.log('CJ_SPEED_ATTRIBUTION_TEST_PASS '+JSON.stringify({syntheticOnly:true,comparisons:50,immutable:true,sideAccounting:true}));}finally{await db.end();}});
