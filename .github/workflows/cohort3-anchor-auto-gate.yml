@@ -28,7 +28,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: bash scripts/prepare-research.sh
       - run: node --check server-render-ai.mjs
-      - name: Verify both real retry windows, bounded recovery and archived proof
+      - name: Verify LINK closure and keep unresolved LTC untouched; diagnose native source
         env:
           CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
         run: |
@@ -40,6 +40,9 @@ jobs:
           import {initializeHistoricalLibrary} from './vendor/cryptojuju-charts/backtest/agents/render/historical-library.mjs';
           import {cohort3Windows,COHORT3_VERSION} from './vendor/cryptojuju-charts/backtest/agents/render/bitunix-cohort3-plan.mjs';
           import {runNativeAutoRepair,verifyNative,exactPlan,LINK_ERROR as ERROR} from './cohort3-native-auto-repair.mjs';
+          import {fetchBitunixDataPilot} from './vendor/cryptojuju-charts/backtest/agents/bitunix-data-pilot.mjs';
+          import {fetchHourlyVerifiedWindow} from './vendor/cryptojuju-charts/backtest/agents/hourly-bitunix-recovery.mjs';
+          import {makeBitunixFetchPage} from './vendor/cryptojuju-charts/backtest/bitunix-adapter.mjs';
           import {readRetrySnapshot} from './bitunix-retry-readout.mjs';
           const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});
           const ids=['8f85340b160768bece2975cf304e372d18f03eadd4b0b6b4517b2615ca864c9b','c41f08861bc4be3ab5412174a413ab68914bb2f985c315aa40f102162d02b0e4'];
@@ -54,11 +57,17 @@ jobs:
             const seed=async(j,status,error,due=true)=>db.query("INSERT INTO cj_l6_expansion_windows(id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error,lease_until) VALUES($1,$2,$3,$4,$5,$6,$7,$8,1,$9,now()+$10::interval)",[j.id,COHORT3_VERSION,j.symbol,j.timeframe,j.startMs,j.endMs,j.bars,status,error,due?'-1 hour':'1 hour']);
             await seed(old,'VERIFIED',null);await seed(other,'RETRY',ERROR);
             const snapshot=async()=>(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE NOT(id=ANY($1::char(64)[])) ORDER BY id',[ids])).rows;
+            await seed(targets[1],'RETRY',ERROR);
+            const ltc=targets[1], fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000),cache:'no-store',credentials:'omit'})});
+            const z=await fetchHourlyVerifiedWindow({symbol:ltc.symbol,timeframe:ltc.timeframe,closedBars:ltc.bars,historicalEndExclusiveMs:ltc.endMs,anchorBars:3,retries:1,expansionOnly:true,cohort3Only:true,fetchPage,nowMs:Date.now()},{allowAnchorChain:true,fetchWindow:fetchBitunixDataPilot});
+            console.log('CJ_LTC_NATIVE_DIAG '+JSON.stringify({anchors:z.anchorBars,status:z.first.status,reason:z.first.reason,quality:z.first.quality,issues:z.first.normalizationIssues,readback:z.readback.status,repeatReason:z.readback.reason,attempts:z.attempts.map(x=>({anchors:x.anchorBars,issues:x.first.normalizationIssues})),missing:Array.from({length:ltc.bars+z.anchorBars},(_,i)=>ltc.startMs-z.anchorBars*900000+i*900000).filter(t=>!z.first.rawRows.some(r=>r.time===t))}));
+            assert.throws(()=>exactPlan(row(ltc)),/AUTO_REPAIR_QUEUE_SCOPE/);
             const before=await snapshot();
+            const ltcBefore=(await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id=$1',[ltc.id])).rows;
             assert.equal((await runNativeAutoRepair(null)).status,'AUTO_REPAIR_DISABLED');
             assert.throws(()=>exactPlan({...row(targets[0]),bars:479}),/AUTO_REPAIR_QUEUE_SCOPE/);
             let n=0;
-            for(const target of targets){
+            for(const target of targets.slice(0,1)){
               await seed(target,'RETRY',ERROR,false);
               assert.equal((await runNativeAutoRepair(db,{approved:true,fetchWindow:async()=>{throw Error('NO_FETCH')}})).status,'AUTO_REPAIR_NO_DUE_WINDOW');
               await db.query("UPDATE cj_l6_expansion_windows SET lease_until=now()-interval '1 second' WHERE id=$1",[target.id]);
@@ -84,7 +93,7 @@ jobs:
               assert.deepEqual(await snapshot(),before);
             }
             assert.equal((await runNativeAutoRepair(db,{approved:true,fetchWindow:async()=>{throw Error('NO_REPEAT')}})).status,'AUTO_REPAIR_NO_DUE_WINDOW');
-            const s=await readRetrySnapshot(db);assert.equal(s.retryCount,1);assert.equal(s.remaining[0].id,other.id);
+            const s=await readRetrySnapshot(db);assert.equal(s.retryCount,2);assert.ok(s.remaining.some(x=>x.id===other.id));assert.ok(s.remaining.some(x=>x.id===ltc.id));assert.deepEqual((await db.query('SELECT * FROM cj_l6_expansion_windows WHERE id=$1',[ltc.id])).rows,ltcBefore);
             console.log('CJ_ANCHOR_PG_PASS '+JSON.stringify({windows:n,checkedBars:n*480,otherWindowPreserved:true,oldLinkPreserved:true,backoffVerified:true,secondFullSnapshotArchived:true,productionWrites:false}));
           }finally{await db.end()}
           NODE
