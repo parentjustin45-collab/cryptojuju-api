@@ -1,0 +1,35 @@
+name: SPEED V6 attribution gate
+on:
+  push:
+    branches: ['research/speed-v6-attribution-2026-12-15']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-ci-only
+          POSTGRES_DB: retry_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --check server-render-ai.mjs
+      - name: Verify attribution accounting and immutable report
+        env:
+          CJ_TEST_POSTGRES_URL: postgresql://postgres:local-ci-only@127.0.0.1:5432/retry_test
+        run: node --test speed-v6-attribution.test.mjs
+      - run: node --test momentum-v6-holdout.test.mjs v6-comparative-review.test.mjs v6-seven-prototypes.test.mjs dual-agent-research.test.mjs atelier-private-health.test.mjs
