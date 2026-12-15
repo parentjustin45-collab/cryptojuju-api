@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {CANDIDATE,PROTOCOL,replayMomentum,evaluateMomentum,runMomentumHoldout,verifyPinnedReview,saveHoldout} from './momentum-v6-holdout.mjs';
+import {replay,evaluate} from './v6-seven-prototypes.mjs';
+import {evaluateTraining} from './bitunix-v5-training-pilot.mjs';
+import {createFrozenStream} from './vendor/cryptojuju-charts/backtest/agents/render/streaming-frozen.mjs';
+const config={intervalMs:900000,priceStep:.01};
+const bars=Array.from({length:720},(_,i)=>{const open=100+8*Math.sin(i*.17)+2*Math.cos(i*.61),close=open+Math.sin(i*.83)*1.7;return {time:1735689600000+i*config.intervalMs,open,close,high:Math.max(open,close)+.4+(i%5)*.2,low:Math.min(open,close)-.4-(i%7)*.2,volume:1000+(i%17)*70+(i%23===0?3000:0)};});
+test('exact V6 candidate and V5 simulation parity on synthetic bars; historical partition only',()=>{
+ const a=replayMomentum(bars,config,'15m'),b=replay(bars,config,'15m');
+ assert.deepEqual(a.base,b.baseline.momentum);assert.deepEqual(a.candidate,b.candidates[CANDIDATE]);assert.deepEqual(a.counts,b.counts[CANDIDATE]);
+ const f=createFrozenStream(config),channels=['vector','momentum','speed','cipher','frank_divergence','frank_cross'];
+ const archived=Object.fromEntries(channels.map(c=>[c,{signals:[]}]));
+ for(const bar of bars){const out=f.consume(bar);for(const c of channels)archived[c].signals.push(...out[c+'|original']);}f.finish();
+ const prior=evaluateTraining(bars,config.priceStep,config.intervalMs,archived,{trainingBars:bars.length,warmup:150});
+ const old=evaluate(bars,config,'15m',150,prior.comparisons).comparisons.find(c=>c.id===CANDIDATE);
+ const next=evaluateMomentum(bars,config,'15m',150);
+ assert.deepEqual(next.baseline,old.baseline);assert.deepEqual(next.candidate,old.candidate);
+ assert.equal(next.holdoutBars,570);assert.equal(next.prefixChecks,2);assert.equal(next.freshProspective,false);assert.equal(next.noPromotion,true);
+});
+test('scope and explicit approval',async()=>{assert.equal((await runMomentumHoldout(null)).status,'MOMENTUM_HOLDOUT_DISABLED');assert.throws(()=>verifyPinnedReview({sha:'bad',report:'{}'}),/MOMENTUM_REVIEW_HASH/);assert.throws(()=>evaluateMomentum(bars,config,'15m',719),/MOMENTUM_HOLDOUT_LENGTH/);});
+test('isolated postgres immutable holdout receipt', {skip:!process.env.CJ_TEST_POSTGRES_URL},async()=>{const {default:pg}=await import('pg');const db=new pg.Pool({connectionString:process.env.CJ_TEST_POSTGRES_URL,max:2});try{await db.query('CREATE TABLE cj_momentum_v6_holdout(protocol text,pair text,report_sha char(64),report text,PRIMARY KEY(protocol,pair))');const report={protocol:PROTOCOL,pair:'TEST_ONLY|15m',candidateId:CANDIDATE,...evaluateMomentum(bars,config,'15m',150)};const a=await saveHoldout(db,report),b=await saveHoldout(db,report);assert.equal(a.inserted,true);assert.equal(b.inserted,false);assert.equal(a.digest,b.digest);await assert.rejects(()=>saveHoldout(db,{...report,holdoutBars:1}),/MOMENTUM_HOLDOUT_READBACK/);assert.equal((await db.query('SELECT count(*)::int AS n FROM cj_momentum_v6_holdout')).rows[0].n,1);console.log('CJ_MOMENTUM_HOLDOUT_TEST_PASS '+JSON.stringify({syntheticOnly:true,immutable:true,exactCandidateParity:true,threeCosts:true}));}finally{await db.end();}});
