@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,v6ReviewDone=false,v6ReviewAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
+    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,v6ReviewDone=false,v6ReviewAt=0,momentumHoldoutDone=false,momentumHoldoutAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -158,6 +158,22 @@ await startCombinedServer({createApp:async()=>{
             if(v6ReviewDone)return;
           }else console.log('CJ_V6_COMPARATIVE_REVIEW {"status":"V6_REVIEW_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_V6_COMPARATIVE_REVIEW '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_REVIEW_FAILED',noTrading:true}));}
+      }
+      // One frozen Momentum historical holdout per available slot.
+      // Previously selected rule only; no production tuning or promotion.
+      if(v6ReviewDone&&!momentumHoldoutDone&&Date.now()-momentumHoldoutAt>=1800000){
+        momentumHoldoutAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runMomentumHoldout}=await import('./momentum-v6-holdout.mjs');
+            const r=await runMomentumHoldout(db,{approved:true});
+            console.log('CJ_MOMENTUM_V6_HOLDOUT '+JSON.stringify(r));
+            momentumHoldoutDone=r.status==='MOMENTUM_HOLDOUT_COMPLETE';
+            if(momentumHoldoutDone||r.status==='MOMENTUM_HOLDOUT_PAIR_VERIFIED')return;
+          }else console.log('CJ_MOMENTUM_V6_HOLDOUT {"status":"MOMENTUM_HOLDOUT_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_MOMENTUM_V6_HOLDOUT '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'MOMENTUM_HOLDOUT_FAILED',noTrading:true}));}
       }
       // One bounded synthesis of existing reports, only after retry closure.
       if(!synthesisDone&&remainingNativeDone&&remainingCompositeDone&&atom15Terminal&&atom30Terminal&&Date.now()-synthesisAt>=3600000){
