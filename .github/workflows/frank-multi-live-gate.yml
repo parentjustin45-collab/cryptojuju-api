@@ -1,0 +1,77 @@
+name: Frank five-market and live shadow
+on:
+  push:
+    branches: ['research/frank-multi-live-2026-12-15']
+permissions:
+  contents: read
+jobs:
+  historical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-minute-shadow.test.mjs frank-live-shadow.test.mjs dual-agent-research.test.mjs
+      - name: Five nonoverlapping six-hour market pilots
+        run: |
+          node --input-type=module <<'NODE'
+          import {capturePilot,PLAN} from './frank-minute-shadow.mjs';
+          import {mkdir,writeFile} from 'node:fs/promises';
+          await mkdir('frank-multi',{recursive:true});
+          const reports=[];
+          for(const symbol of ['BTCUSDT','ETHUSDT','SOLUSDT','HYPEUSDT','1000PEPEUSDT']){
+            const plan={...PLAN,symbol,endMs:Date.UTC(2026,11,15,18),priceStep:1e-8};
+            let result;
+            try{result=await capturePilot(undefined,plan);}catch(e){result={report:{status:'FRANK_SHADOW_FETCH_FAILED',plan,code:String(e.message).slice(0,200)}};}
+            const {report,evidence}=result;reports.push(report);
+            await writeFile('frank-multi/'+symbol+'-report.json',JSON.stringify(report));
+            if(evidence)await writeFile('frank-multi/'+symbol+'-evidence.json',JSON.stringify(evidence));
+            const {ledger,transitions,comparisons,mismatches,...summary}=report;
+            console.log('CJ_FRANK_MULTI_PAIR '+JSON.stringify({...summary,mismatches:mismatches?.slice(0,3)}));
+          }
+          const ok=reports.filter(r=>r.status==='FRANK_SHADOW_MINUTE_REPLAY_VERIFIED'),sum=k=>ok.reduce((n,r)=>n+(r[k]??0),0);
+          console.log('CJ_FRANK_MULTI_SUMMARY '+JSON.stringify({verified:ok.length,target:5,observations:sum('observations'),priceMatches:sum('priceMatches'),uniqueProvisional:sum('uniqueProvisional'),disappearedBeforeClose:sum('disappearedBeforeClose'),confirmed:sum('confirmed'),invalidated:sum('invalidated'),unresolved:sum('unresolved'),tickTested:false}));
+          if(ok.length!==5)process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-five-market-evidence
+          path: frank-multi/
+          if-no-files-found: warn
+          retention-days: 30
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-live-shadow.test.mjs
+      - name: Actual current native BTC 15m observations, no orders
+        run: |
+          node --input-type=module <<'NODE'
+          import {captureLive} from './frank-live-shadow.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const {evidence,report}=await captureLive();
+          await writeFile('frank-live-evidence.json',JSON.stringify(evidence));
+          await writeFile('frank-live-report.json',JSON.stringify(report));
+          console.log('CJ_FRANK_LIVE '+JSON.stringify(report));
+          if(report.status!=='FRANK_LIVE_SNAPSHOTS_OBSERVED')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-live-evidence
+          path: |
+            frank-live-evidence.json
+            frank-live-report.json
+          if-no-files-found: warn
+          retention-days: 30
