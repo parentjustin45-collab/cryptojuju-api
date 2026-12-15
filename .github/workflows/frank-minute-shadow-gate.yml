@@ -1,0 +1,39 @@
+name: Frank minute shadow pilot
+on:
+  push:
+    branches: ['research/frank-minute-shadow-2026-12-15']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-minute-shadow.test.mjs dual-agent-research.test.mjs
+      - name: Actual Bitunix native and minute proof, archive both reads
+        run: |
+          node --input-type=module <<'NODE'
+          import {capturePilot} from './frank-minute-shadow.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const {evidence,report}=await capturePilot();
+          await writeFile('frank-minute-evidence.json',JSON.stringify(evidence));
+          await writeFile('frank-minute-report.json',JSON.stringify(report));
+          const {ledger,transitions,comparisons,mismatches,...summary}=report;
+          console.log('CJ_FRANK_MINUTE_SHADOW '+JSON.stringify({...summary,mismatches:mismatches?.slice(0,24),ledger:ledger?.slice(0,25)}));
+          if(report.status!=='FRANK_SHADOW_MINUTE_REPLAY_VERIFIED')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-minute-shadow-evidence
+          path: |
+            frank-minute-evidence.json
+            frank-minute-report.json
+          if-no-files-found: warn
+          retention-days: 30
