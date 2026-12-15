@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
+    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,v6ReviewDone=false,v6ReviewAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -141,6 +141,21 @@ await startCombinedServer({createApp:async()=>{
           }
           if(r.status==='AUTO_REPAIR_UNRESOLVED')return;
         }catch(e){console.error('CJ_COHORT3_AUTO_REPAIR '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'AUTO_REPAIR_FAILED',noTrading:true}));}
+      }
+      // Independent summary of completed immutable training receipts, no candle replay.
+      if(!v6ReviewDone&&Date.now()-v6ReviewAt>=3600000){
+        v6ReviewAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runComparativeReview}=await import('./v6-comparative-review.mjs');
+            const r=await runComparativeReview(db,{approved:true});
+            console.log('CJ_V6_COMPARATIVE_REVIEW '+JSON.stringify(r));
+            v6ReviewDone=['V6_REVIEW_VERIFIED','V6_REVIEW_ALREADY_VERIFIED'].includes(r.status);
+            if(v6ReviewDone)return;
+          }else console.log('CJ_V6_COMPARATIVE_REVIEW {"status":"V6_REVIEW_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_V6_COMPARATIVE_REVIEW '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'V6_REVIEW_FAILED',noTrading:true}));}
       }
       // One bounded synthesis of existing reports, only after retry closure.
       if(!synthesisDone&&remainingNativeDone&&remainingCompositeDone&&atom15Terminal&&atom30Terminal&&Date.now()-synthesisAt>=3600000){
