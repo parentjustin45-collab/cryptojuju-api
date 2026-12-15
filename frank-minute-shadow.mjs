@@ -53,24 +53,25 @@ export function evaluateShadow(native,minutes,{plan=PLAN}={}){
  need(ledger.filter(x=>x.atClose).length===atClose.size,'FRANK_SHADOW_LEDGER');
  return {status:'FRANK_SHADOW_MINUTE_REPLAY_VERIFIED',protocol:PROTOCOL,plan,observations,priceMatches:targetBars,priceMismatches:0,volumeMismatches:comparisons.filter(x=>Math.abs(x.volumeDelta)>1e-7).length,uniqueProvisional:ledger.length,appeared:transitions.filter(e=>e.kind==='APPEARED').length,disappeared:transitions.filter(e=>e.kind==='DISAPPEARED').length,atClose:atClose.size,disappearedBeforeClose:ledger.filter(x=>x.state==='DISAPPEARED_BEFORE_CLOSE').length,confirmed:ledger.filter(x=>x.state==='CONFIRMED').length,invalidated:ledger.filter(x=>x.state==='INVALIDATED').length,unresolved:ledger.filter(x=>x.state==='UNRESOLVED').length,comparisons,ledger,transitions,closeParity:true,...policy};
 }
-async function read(fetchPage,interval,start,end,step,size){
- const rows=[];for(let p=start;p<end;p+=size*step){const q=Math.min(end,p+size*step);rows.push(...await fetchPage({symbol:PLAN.symbol,interval,startTime:p,endTime:q,limit:(q-p)/step}));}
+export async function read(fetchPage,interval,start,end,step,size,symbol=PLAN.symbol){
+ const rows=[];for(let p=start;p<end;p+=size*step){const q=Math.min(end,p+size*step);rows.push(...await fetchPage({symbol,interval,startTime:p,endTime:q,limit:(q-p)/step}));}
  return rows.map(numeric).sort((a,b)=>a.time-b.time);
 }
 export function verifyReads(a,b,start,end,step){
  need(a.length===(end-start)/step&&a.length===b.length&&a.every((r,i)=>r.time===start+i*step)&&sha(a)===sha(b),'FRANK_SHADOW_TWO_READS');
  const n=normalizeBitunixOpenEnvelope(a,{intervalMs:step});need(n.issues.length===0,'FRANK_SHADOW_OHLC_UNRESOLVED');sequence(n.candles,start,a.length,step);return n;
 }
-export async function capturePilot(fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000)})})){
- const start=PLAN.endMs-PLAN.targetBars*PLAN.intervalMs,contextStart=start-PLAN.contextBars*PLAN.intervalMs;
+export async function capturePilot(fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000)})}),plan=PLAN){
+ need(['BTCUSDT','ETHUSDT','SOLUSDT','HYPEUSDT','1000PEPEUSDT'].includes(plan.symbol)&&plan.timeframe==='15m'&&plan.intervalMs===900000&&plan.contextBars===480&&plan.targetBars===24&&Number.isSafeInteger(plan.endMs)&&plan.endMs%900000===0&&plan.endMs<=Math.floor(Date.now()/900000)*900000,'FRANK_CAPTURE_SCOPE');
+ const start=plan.endMs-plan.targetBars*plan.intervalMs,contextStart=start-plan.contextBars*plan.intervalMs;
  // Extra 12 verified anchors, removed before the experiment.
- const a=contextStart-12*PLAN.intervalMs,m=start-12*minute;
- const nativeA=await read(fetchPage,'15m',a,PLAN.endMs,PLAN.intervalMs,150),nativeB=await read(fetchPage,'15m',a,PLAN.endMs,PLAN.intervalMs,100);
- const minuteA=await read(fetchPage,'1m',m,PLAN.endMs,minute,150),minuteB=await read(fetchPage,'1m',m,PLAN.endMs,minute,100);
- const evidence={protocol:PROTOCOL,plan:PLAN,nativeA,nativeB,minuteA,minuteB};
+ const a=contextStart-12*plan.intervalMs,m=start-12*minute;
+ const nativeA=await read(fetchPage,'15m',a,plan.endMs,plan.intervalMs,150,plan.symbol),nativeB=await read(fetchPage,'15m',a,plan.endMs,plan.intervalMs,100,plan.symbol);
+ const minuteA=await read(fetchPage,'1m',m,plan.endMs,minute,150,plan.symbol),minuteB=await read(fetchPage,'1m',m,plan.endMs,minute,100,plan.symbol);
+ const evidence={protocol:PROTOCOL,plan,nativeA,nativeB,minuteA,minuteB};
  try{
-  const x=verifyReads(nativeA,nativeB,a,PLAN.endMs,PLAN.intervalMs),y=verifyReads(minuteA,minuteB,m,PLAN.endMs,minute);
-  const result=evaluateShadow(x.candles.slice(12),y.candles.slice(12));
+  const x=verifyReads(nativeA,nativeB,a,plan.endMs,plan.intervalMs),y=verifyReads(minuteA,minuteB,m,plan.endMs,minute);
+  const result=evaluateShadow(x.candles.slice(12),y.candles.slice(12),{plan});
   return {evidence,report:{...result,sourceSha256:sha(evidence),nativeNormalizations:x.changes.length,minuteNormalizations:y.changes.length}};
- }catch(e){return {evidence,report:{status:'FRANK_SHADOW_SOURCE_BLOCKED',protocol:PROTOCOL,plan:PLAN,sourceSha256:sha(evidence),code:e.message,...policy}};}
+ }catch(e){return {evidence,report:{status:'FRANK_SHADOW_SOURCE_BLOCKED',protocol:PROTOCOL,plan,sourceSha256:sha(evidence),code:e.message,...policy}};}
 }
