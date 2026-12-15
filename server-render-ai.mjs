@@ -151,7 +151,9 @@ await startCombinedServer({createApp:async()=>{
           if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
             const {runComparativeReview}=await import('./v6-comparative-review.mjs');
             const r=await runComparativeReview(db,{approved:true});
-            console.log('CJ_V6_COMPARATIVE_REVIEW '+JSON.stringify(r));
+            const {candidates,...overview}=r;
+            console.log('CJ_V6_COMPARATIVE_REVIEW '+JSON.stringify(overview));
+            for(const candidate of candidates??[])console.log('CJ_V6_COMPARATIVE_CANDIDATE '+JSON.stringify({reportSha256:r.reportSha256,...candidate}));
             v6ReviewDone=['V6_REVIEW_VERIFIED','V6_REVIEW_ALREADY_VERIFIED'].includes(r.status);
             if(v6ReviewDone)return;
           }else console.log('CJ_V6_COMPARATIVE_REVIEW {"status":"V6_REVIEW_WAIT_RETRY_CLOSURE","noTrading":true}');
