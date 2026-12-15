@@ -17,7 +17,8 @@ export const ERROR='EXPANSION_SOURCE_ONE_OR_BOTH_SNAPSHOTS_NOT_VERIFIED';
 export const LINK_TARGET='ba43f1adaad86305c45a7f7d76b3e44550d9c690e8e2e1f95fb2ad29c6daa6db';
 export const LINK_ERROR='EXPANSION_SOURCE_OHLC_PROVENANCE_OR_CONTINUITY_FAILED';
 export const TARGET='780189f04f3c1b748aba30e8663b68456a426346f341d180b0c5baff7bc0e133';
-const excluded=['378e78c686a8f7c7b8dc7454fb05ce78010310025ec5799ec74de4f858b8e249','fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23','4e52a7b0685d1053c7f975ce5a95f0e1dc0e42be468ae69406bd16a604be50f3','22bbd4d3c9a83a0d9f12f73881370ffc6f4aa80d3c8e37b5186f141bd011d29e','2b18b7e4e1b6afd1c0223c066540e7f0449e61667032a9ba35a860f21f2bdc23'];
+// LTC native anchor recovery failed in CI; leave its production retry untouched pending source diagnosis.
+const excluded=['c41f08861bc4be3ab5412174a413ab68914bb2f985c315aa40f102162d02b0e4','378e78c686a8f7c7b8dc7454fb05ce78010310025ec5799ec74de4f858b8e249','fd3e5a5005cd6acf25ecabaeda55d57561f873dd5b5cac26bfeea649fb883d23','4e52a7b0685d1053c7f975ce5a95f0e1dc0e42be468ae69406bd16a604be50f3','22bbd4d3c9a83a0d9f12f73881370ffc6f4aa80d3c8e37b5186f141bd011d29e','2b18b7e4e1b6afd1c0223c066540e7f0449e61667032a9ba35a860f21f2bdc23'];
 const jobs=new Map(cohort3Windows().map(j=>[j.id,j])),need=(x,m)=>{if(!x)throw Error(m)};
 const target=jobs.get(TARGET);need(target?.symbol==='DOTUSDT'&&target.timeframe==='15m'&&target.startMs===1758285900000&&target.endMs===1758717900000&&target.bars===480,'AUTO_REPAIR_TARGET_SCOPE');
 const link=jobs.get(LINK_TARGET);need(link?.symbol==='LINKUSDT'&&link.timeframe==='15m'&&link.startMs===1728045900000&&link.endMs===1728477900000&&link.bars===480,'LINK_REPAIR_TARGET_SCOPE');
