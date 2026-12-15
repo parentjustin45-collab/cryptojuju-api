@@ -76,7 +76,7 @@ await startCombinedServer({createApp:async()=>{
       console.log('CJ_SEGMENT_AUTO_EXPANSION '+JSON.stringify(approveAutoExpansion(process.env,result)));
     }catch{console.error('CJ_SEGMENT_AUTO_EXPANSION {"status":"PREFLIGHT_BLOCKED","code":"STARTUP_PREFLIGHT_FAILED"}');}
     let atom15Terminal=false,atom15LastAttempt=0,atom30Terminal=false,atom30LastAttempt=0;
-    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,v6ReviewDone=false,v6ReviewAt=0,momentumHoldoutDone=false,momentumHoldoutAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
+    let nativeAutoAt=0,dot15Done=false,dot15At=0,retryReadoutAt=0,synthesisDone=false,synthesisAt=0,v6SelectionDone=false,v6SelectionAt=0,v6CampaignDone=false,v6CampaignAt=0,v6ReviewDone=false,v6ReviewAt=0,momentumHoldoutDone=false,momentumHoldoutAt=0,speedAttributionDone=false,speedAttributionAt=0,vectorTimingDone=false,vectorTimingAt=0,frankLifecycleDone=false,frankLifecycleAt=0;
     let remainingNativeDone=false,remainingCompositeDone=false,remainingNativeAt=0,remainingCompositeAt=0;
     return originalStart({researchStarter:()=>startResearch({afterBaselineComplete:async db=>{
       if(Date.now()-retryReadoutAt>=3600000){
@@ -174,6 +174,28 @@ await startCombinedServer({createApp:async()=>{
             if(momentumHoldoutDone||r.status==='MOMENTUM_HOLDOUT_PAIR_VERIFIED')return;
           }else console.log('CJ_MOMENTUM_V6_HOLDOUT {"status":"MOMENTUM_HOLDOUT_WAIT_RETRY_CLOSURE","noTrading":true}');
         }catch(e){console.error('CJ_MOMENTUM_V6_HOLDOUT '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'MOMENTUM_HOLDOUT_FAILED',noTrading:true}));}
+      }
+      // One receipt-only SPEED diagnostic; Momentum retains slot priority.
+      if(v6ReviewDone&&!speedAttributionDone&&Date.now()-speedAttributionAt>=3600000){
+        speedAttributionAt=Date.now();
+        try{
+          const {readRetrySnapshot}=await import('./bitunix-retry-readout.mjs');
+          const q=await readRetrySnapshot(db);
+          if(q?.complete&&q.retryCount===0&&q.blockedCount===0){
+            const {runSpeedAttribution}=await import('./speed-v6-attribution.mjs');
+            const r=await runSpeedAttribution(db,{approved:true});
+            const {candidates,...overview}=r;
+            console.log('CJ_SPEED_V6_ATTRIBUTION '+JSON.stringify(overview));
+            for(const c of candidates??[]){
+              const {byTimeframe,bySymbol,...summary}=c;
+              console.log('CJ_SPEED_V6_CANDIDATE '+JSON.stringify({reportSha256:r.reportSha256,...summary}));
+              for(const t of byTimeframe)console.log('CJ_SPEED_V6_TIMEFRAME '+JSON.stringify({reportSha256:r.reportSha256,tag:c.tag,...t}));
+              for(const t of bySymbol)console.log('CJ_SPEED_V6_SYMBOL '+JSON.stringify({reportSha256:r.reportSha256,tag:c.tag,...t}));
+            }
+            speedAttributionDone=['SPEED_ATTRIBUTION_VERIFIED','SPEED_ATTRIBUTION_ALREADY_VERIFIED'].includes(r.status);
+            if(speedAttributionDone)return;
+          }else console.log('CJ_SPEED_V6_ATTRIBUTION {"status":"SPEED_ATTRIBUTION_WAIT_RETRY_CLOSURE","noTrading":true}');
+        }catch(e){console.error('CJ_SPEED_V6_ATTRIBUTION '+JSON.stringify({status:'BLOCKED',code:/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'SPEED_ATTRIBUTION_FAILED',noTrading:true}));}
       }
       // One bounded synthesis of existing reports, only after retry closure.
       if(!synthesisDone&&remainingNativeDone&&remainingCompositeDone&&atom15Terminal&&atom30Terminal&&Date.now()-synthesisAt>=3600000){
