@@ -30,7 +30,7 @@ export function exactPlan(row){
 export function verifyNative(j,a,b){
  const repeat=compareBitunixReadbacks(a,b),reverse=compareBitunixReadbacks(b,a);
  const v=validateHistoricalSource(a,repeat,{expansionOnly:true,cohort3Only:true}),v2=validateHistoricalSource(b,reverse,{expansionOnly:true,cohort3Only:true});
- need([v,v2].every(p=>p.symbol===j.symbol&&p.timeframe===j.timeframe&&p.startMs===j.startMs&&p.endMs===j.endMs&&p.rows.length===j.bars)&&Number.isInteger(a.provenance.anchorBars)&&a.provenance.anchorBars>=3&&a.provenance.anchorBars<=(j.id===LINK_TARGET?12:3)&&b.provenance.anchorBars===a.provenance.anchorBars&&cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,a.provenance.anchorBars)&&repeat.checkedRaw===j.bars+a.provenance.anchorBars&&reverse.checkedRaw===j.bars+a.provenance.anchorBars&&v.derivedSha===v2.derivedSha&&repeat.overlapRawSha256First===repeat.overlapRawSha256Second,'AUTO_REPAIR_SOURCE_PROOF');
+ need([v,v2].every(p=>p.symbol===j.symbol&&p.timeframe===j.timeframe&&p.startMs===j.startMs&&p.endMs===j.endMs&&p.rows.length===j.bars)&&Number.isInteger(a.provenance.anchorBars)&&a.provenance.anchorBars>=3&&a.provenance.anchorBars<=(j.timeframe==='15m'?12:3)&&b.provenance.anchorBars===a.provenance.anchorBars&&cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,a.provenance.anchorBars)&&repeat.checkedRaw===j.bars+a.provenance.anchorBars&&reverse.checkedRaw===j.bars+a.provenance.anchorBars&&v.derivedSha===v2.derivedSha&&repeat.overlapRawSha256First===repeat.overlapRawSha256Second,'AUTO_REPAIR_SOURCE_PROOF');
  return {v,repeat};
 }
 export async function runNativeAutoRepair(db,{approved=false,fetchWindow=fetchBitunixDataPilot}={}){
@@ -38,7 +38,7 @@ export async function runNativeAutoRepair(db,{approved=false,fetchWindow=fetchBi
  if(process.memoryUsage().rss>=240*1048576)return {...policy,status:'AUTO_REPAIR_MEMORY_PAUSED'};
  const size=await db.query('SELECT pg_database_size(current_database())::bigint AS bytes');
  if(storageState(Number(size.rows[0]?.bytes),undefined,2000000).warning)return {...policy,status:'AUTO_REPAIR_STORAGE_PAUSED'};
- const q=await db.query("SELECT trim(id) AS id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error FROM cj_l6_expansion_windows WHERE protocol=$1 AND status='RETRY' AND (error=$2 OR (id=$4 AND error=$5)) AND attempts>=1 AND attempts<5 AND lease_token IS NULL AND lease_until<=now() AND NOT(id=ANY($3::char(64)[])) ORDER BY lease_until,id LIMIT 1",[COHORT3_VERSION,ERROR,excluded,LINK_TARGET,LINK_ERROR]);
+ const q=await db.query("SELECT trim(id) AS id,protocol,symbol,timeframe,start_ms,end_ms,bars,status,attempts,error FROM cj_l6_expansion_windows WHERE protocol=$1 AND status='RETRY' AND (error=$2 OR (timeframe='15m' AND error=$4)) AND attempts>=1 AND attempts<5 AND lease_token IS NULL AND lease_until<=now() AND NOT(id=ANY($3::char(64)[])) ORDER BY lease_until,id LIMIT 1",[COHORT3_VERSION,ERROR,excluded,LINK_ERROR]);
  if(!q.rowCount)return {...policy,status:'AUTO_REPAIR_NO_DUE_WINDOW'};
  const row=q.rows[0],j=exactPlan(row),token=randomUUID(),base={...policy,windowId:j.id,symbol:j.symbol,timeframe:j.timeframe,bars:j.bars,startMs:j.startMs,endMs:j.endMs};
  const key='cohort3-bitunix|'+j.symbol+'|'+j.timeframe+'|'+j.startMs;
@@ -47,28 +47,28 @@ export async function runNativeAutoRepair(db,{approved=false,fetchWindow=fetchBi
  const attempts=Number(lease.rows[0].attempts);
  try{
   const existing=await readStoredWindow(db,j,key);
-  let rawSha=existing,insertedBars=0,derivedSha=null,normalizations=null;
+  let rawSha=existing,insertedBars=0,derivedSha=null,normalizations=null,anchorBars=null;
   if(!existing){
    const fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000),cache:'no-store',credentials:'omit'})});
    const o={symbol:j.symbol,timeframe:j.timeframe,closedBars:j.bars,historicalEndExclusiveMs:j.endMs,anchorBars:3,retries:1,expansionOnly:true,olderExpansionOnly:false,cohort3Only:true,fetchPage};
    let a,b,anchorProof=null;
-   if(j.id===LINK_TARGET&&row.error===LINK_ERROR){
+   if(j.timeframe==='15m'&&row.error===LINK_ERROR){
      const z=await fetchHourlyVerifiedWindow({...o,pageBars:150,nowMs:Date.now()},{allowAnchorChain:true,fetchWindow:async opts=>{
-       need(cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,opts.anchorBars),'LINK_ANCHOR_SCOPE');
+       need(cohort3Allowed(j.symbol,j.timeframe,j.startMs,j.endMs,opts.anchorBars),'AUTO_ANCHOR_SCOPE');
        return fetchWindow(opts);
      }});
-     need(z.readback.status==='STABLE_TWO_READS','LINK_ANCHOR_EXTENSION_UNRESOLVED');
+     need(z.readback.status==='STABLE_TWO_READS','AUTO_ANCHOR_EXTENSION_UNRESOLVED');
      a=z.first;b=await fetchWindow({...o,anchorBars:z.anchorBars,pageBars:100,nowMs:Date.now()});
      anchorProof={attempts:z.attempts,second:z.second};
    }else{a=await fetchWindow({...o,pageBars:150,nowMs:Date.now()});b=await fetchWindow({...o,pageBars:100,nowMs:Date.now()});}
-   const {v,repeat}=verifyNative(j,a,b);rawSha=v.rawSha;derivedSha=v.derivedSha;normalizations=a.corrections.length;
+   const {v,repeat}=verifyNative(j,a,b);rawSha=v.rawSha;derivedSha=v.derivedSha;normalizations=a.corrections.length;anchorBars=a.provenance.anchorBars;
    const saved=await ingestVerifiedHistoricalSource(db,{first:a,repeat:{...repeat,secondSnapshot:b,anchorProof},sourceKey:key,archiveEvidence:true,expansionOnly:true,cohort3Only:true});
    insertedBars=saved.insertedBars;
   }
   need(await readStoredWindow(db,j,key)===rawSha,'AUTO_REPAIR_READBACK');
   const done=await db.query("UPDATE cj_l6_expansion_windows SET status='VERIFIED',source_sha256=$3,inserted_bars=$4,lease_token=NULL,lease_until=NULL,error=NULL,updated_at=now() WHERE id=$1 AND lease_token=$2 AND status='RUNNING' RETURNING id",[j.id,token,rawSha,insertedBars]);
   need(done.rowCount===1,'AUTO_REPAIR_LEASE_LOST');
-  return {...base,status:'AUTO_REPAIR_CANONICAL_VERIFIED',attempts,checkedBars:j.bars,insertedBars,rawSha,derivedSha,normalizations,existingReceiptReused:!!existing};
+  return {...base,status:'AUTO_REPAIR_CANONICAL_VERIFIED',attempts,checkedBars:j.bars,insertedBars,rawSha,derivedSha,normalizations,anchorBars,existingReceiptReused:!!existing};
  }catch(e){
   const code=/^[A-Z0-9_]+$/.test(e?.message??'')?e.message:'AUTO_REPAIR_VALIDATION_FAILED';
   // Preserve safety, count failed attempts, follow original exponential backoff.
