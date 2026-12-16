@@ -1,0 +1,39 @@
+name: Frank WebSocket live proof
+on:
+  push:
+    branches: ['research/frank-ws-live-2026-12-15']
+permissions:
+  contents: read
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-ws-shadow.test.mjs frank-live-shadow.test.mjs frank-minute-shadow.test.mjs
+      - name: Real public WebSocket forming BTC candle
+        run: |
+          node --input-type=module <<'NODE'
+          import {captureWebSocket} from './frank-ws-shadow.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const {evidence,report}=await captureWebSocket();
+          await writeFile('frank-ws-evidence.json',JSON.stringify(evidence));
+          await writeFile('frank-ws-report.json',JSON.stringify(report));
+          console.log('CJ_FRANK_WS '+JSON.stringify(report));
+          console.log('CJ_FRANK_WS_DIAG '+JSON.stringify(evidence.frames?.slice(0,4)));
+          if(report.status!=='FRANK_WS_LIVE_VERIFIED')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-ws-evidence
+          path: |
+            frank-ws-evidence.json
+            frank-ws-report.json
+          if-no-files-found: warn
+          retention-days: 30
