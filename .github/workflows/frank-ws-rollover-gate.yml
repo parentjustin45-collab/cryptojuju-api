@@ -1,0 +1,56 @@
+name: Frank five-market rollover proof
+on:
+  push:
+    branches: ['research/frank-ws-rollover-2026-12-18']
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-ws-rollover.test.mjs frank-ws-shadow.test.mjs frank-live-shadow.test.mjs frank-minute-shadow.test.mjs
+  live:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        symbol: [BTCUSDT, ETHUSDT, SOLUSDT, HYPEUSDT, 1000PEPEUSDT]
+    env:
+      FRANK_SYMBOL: ${{ matrix.symbol }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - name: Observe three real candle closures and the next forming candle
+        run: |
+          node --input-type=module <<'NODE'
+          import {captureRollover} from './frank-ws-rollover.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const {evidence,report}=await captureRollover(process.env.FRANK_SYMBOL);
+          await writeFile('frank-rollover-evidence.json',JSON.stringify(evidence));
+          await writeFile('frank-rollover-report.json',JSON.stringify(report));
+          console.log('CJ_FRANK_ROLLOVER '+JSON.stringify(report));
+          if(report.status!=='FRANK_ROLLOVER_VERIFIED')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-rollover-${{ matrix.symbol }}
+          path: |
+            frank-rollover-evidence.json
+            frank-rollover-report.json
+          if-no-files-found: warn
+          retention-days: 30
