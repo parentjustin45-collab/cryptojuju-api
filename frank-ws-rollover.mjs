@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { URL,CHANNEL,SYMBOL,parsePush } from './frank-ws-shadow.mjs';
 import { read,verifyReads } from './frank-minute-shadow.mjs';
 import { replayFrank } from './frank-zero-right-lifecycle.mjs';
+import { normalizeBitunixOpenEnvelope } from './vendor/cryptojuju-charts/backtest/ohlc-bitunix-open-envelope.mjs';
 import { makeBitunixFetchPage } from './vendor/cryptojuju-charts/backtest/bitunix-adapter.mjs';
 export const SYMBOLS=['BTCUSDT','ETHUSDT','SOLUSDT','HYPEUSDT','1000PEPEUSDT'];
 export const STEP=900000;
@@ -15,9 +16,23 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const near=(a,b)=>Math.abs(a-b)<=Math.max(1e-12,Math.abs(b)*1e-9);
 const same=(a,b)=>['time','open','high','low','close','volume'].every(k=>near(a[k],b[k]));
 const noRegression=(a,b)=>near(a.open,b.open)&&(b.high>=a.high||near(b.high,a.high))&&(b.low<=a.low||near(b.low,a.low))&&(b.volume>=a.volume||near(b.volume,a.volume));
-export function parseMarket(msg,receivedAt,symbol){
+export function parseMarket(msg,receivedAt,symbol,previousClosed=null){
  if(msg?.symbol!==symbol||msg.ch!==CHANNEL)return null;
- return parsePush({...msg,symbol:SYMBOL},receivedAt,anchorOf(Number(msg.ts)));
+ const anchor=anchorOf(Number(msg.ts)),scoped={...msg,symbol:SYMBOL};
+ try{return parsePush(scoped,receivedAt,anchor);}
+ catch(e){
+  if(e.message!=='FRANK_WS_OHLC')throw e;
+  // Time and payload checks have already passed. Require the immediately
+  // preceding independently verified closed candle; no arbitrary price edits.
+  const d=msg.data,row={time:anchor,open:Number(d.o),high:Number(d.h),low:Number(d.l),close:Number(d.c),volume:Number(d.b)};
+  if(!previousClosed||previousClosed.time!==anchor-STEP||row.open!==previousClosed.close)throw e;
+  const normal=normalizeBitunixOpenEnvelope([previousClosed,row],{intervalMs:STEP,openCloseTolerance:0});
+  if(normal.issues.length||normal.changes.length!==1||normal.changes[0].time!==anchor)throw e;
+  const derived=normal.candles[1];
+  // Re-run the original strict schema, envelope, and clock checks.
+  const parsed=parsePush({...scoped,data:{...d,h:String(derived.high),l:String(derived.low)}},receivedAt,anchor);
+  return {...parsed,normalization:{version:normal.version,...normal.changes[0]}};
+ }
 }
 export function createObserver(prefix,symbol,{replay=replayFrank}={}){
  need(SYMBOLS.includes(symbol)&&prefix.length===480&&prefix.every((b,i)=>!i||b.time===prefix[i-1].time+STEP),'FRANK_ROLL_CONTEXT');
@@ -30,6 +45,7 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
  return {
   get anchor(){return anchor},
   get prefix(){return candles.slice()},
+  get previousClosed(){return {...candles.at(-1)}},
   observations,transitions,ledger,closures,bars,
   observe(p,receivedAt,recordedAt=receivedAt){
    need(p.row.time===anchor&&receivedAt>=anchor&&recordedAt>=receivedAt&&recordedAt<anchor+STEP,'FRANK_ROLL_SCOPE');
@@ -134,10 +150,14 @@ export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fe
      frame.skipped='BOUNDARY';evidence.skipped.boundary++;return;
     }
     try{
-     const p=parseMarket(msg,receivedAt,symbol);
+     // Wait for independent native close verification before evaluating
+     // any snapshot of the next anchor. Never replay skipped frames as live.
+     if(Number.isSafeInteger(t)&&Math.abs(receivedAt-t)<=5000&&(a!==observer.anchor||loading)){frame.skipped='CONTEXT_PENDING';evidence.skipped.contextPending++;return}
+     const p=parseMarket(msg,receivedAt,symbol,observer.previousClosed);
      if(!p)return;
      if(p.row.time!==observer.anchor||loading){frame.skipped='CONTEXT_PENDING';evidence.skipped.contextPending++;return}
      observer.observe(p,receivedAt,now());
+     if(p.normalization)frame.normalization=p.normalization;
     }catch(e){frame.rejected=e.message;}
    });
   });
@@ -146,8 +166,9 @@ export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fe
  }catch(e){problem(e.message)}
  const summary=observer?.report()??{symbol,closedBars:0,observations:0,bars:[]};
  const rejected=evidence.frames.filter(f=>f.rejected).length;
+ const normalized=evidence.frames.filter(f=>f.normalization).length;
  const coverage=summary.bars.length>=4&&summary.bars.slice(0,3).every(b=>b.observations>=2&&b.changed>=1)&&summary.bars[3].observations>=2;
  const status=opened&&!failed&&!loading&&summary.closedBars===3&&coverage&&rejected===0?'FRANK_ROLLOVER_VERIFIED':'FRANK_ROLLOVER_INCOMPLETE';
  if(observer)Object.assign(evidence,{observations:observer.observations,transitions:observer.transitions,ledger:[...observer.ledger.values()],closures:observer.closures});
- return {evidence,report:{...summary,status,start,endedAt:now(),opened,rejected,coverage,skipped:evidence.skipped,heartbeats:evidence.heartbeats,errors:evidence.errors,lastCloseError:evidence.lastCloseError??null,sourceSha256:sha(evidence),...policy}};
+ return {evidence,report:{...summary,status,start,endedAt:now(),opened,rejected,normalized,coverage,skipped:evidence.skipped,heartbeats:evidence.heartbeats,errors:evidence.errors,lastCloseError:evidence.lastCloseError??null,sourceSha256:sha(evidence),...policy}};
 }
