@@ -41,7 +41,7 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
  let anchor=initialAnchor,previous=null,active=new Map(),bar=null;
  const markersFor=(r,t)=>r.events.filter(e=>e.kind==='PROVISIONAL'&&e.anchorTime===t);
  const stamp=(event,kind,recordedAt,extra={})=>transitions.push({id:event.id,symbol,anchorTime:event.anchorTime,side:event.side,tag:event.tag,kind,recordedAt,...extra});
- const stats=()=>bar??=( {anchor,observations:0,changed:0,firstAt:null,lastAt:null} );
+ const stats=()=>bar??=( {anchor,observations:0,changed:0,firstAt:null,lastAt:null,maxGapMs:0} );
  return {
   get anchor(){return anchor},
   get prefix(){return candles.slice()},
@@ -52,11 +52,13 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
    if(previous)need(p.eventTime>previous.eventTime&&receivedAt>previous.receivedAt&&noRegression(previous.row,p.row),'FRANK_ROLL_REGRESSION');
    const r=replay([...candles,p.row],config),current=new Map(markersFor(r,anchor).map(e=>[e.id,e]));
    const s=stats();s.observations++;if(previous&&!same(previous.row,p.row))s.changed++;
+   if(s.lastAt!==null)s.maxGapMs=Math.max(s.maxGapMs,receivedAt-s.lastAt);
    s.firstAt??=receivedAt;s.lastAt=receivedAt;
    for(const [id,e] of active)if(!current.has(id))stamp(e,'DISAPPEARED',recordedAt,{receivedAt});
    for(const [id,e] of current)if(!active.has(id)){
     stamp(e,'APPEARED',recordedAt,{receivedAt});
     if(!ledger.has(id))ledger.set(id,{id,symbol,anchorTime:anchor,side:e.side,tag:e.tag,firstObservedAt:recordedAt,state:'OPEN',atClose:null});
+    const p=ledger.get(id);p.lastAppearedAt=recordedAt;p.appearances=(p.appearances??0)+1;
    }
    active=current;previous={...p,receivedAt};observations.push({...previous,recordedAt,markerIds:[...current.keys()]});
   },
@@ -68,6 +70,7 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
     if(p.anchorTime===anchor){
      p.atClose=atClose.has(p.id);
      p.state=p.atClose?'UNRESOLVED':'NOT_AT_CLOSE';
+     if(p.atClose){p.leadToAnchorCloseMs=anchor+STEP-p.firstObservedAt;p.lastAppearanceLeadToAnchorCloseMs=anchor+STEP-p.lastAppearedAt;}
      stamp(p,p.atClose?'AT_CLOSE':'NOT_AT_CLOSE',recordedAt,{nativeClosed:true});
     }
    }
@@ -75,7 +78,14 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
     if(!['CONFIRMED','INVALIDATED'].includes(e.kind)||e.observedTime!==anchor)continue;
     const p=ledger.get(e.id);
     if(p?.state==='UNRESOLVED'){
-     p.state=e.kind;p.resolvedAt=recordedAt;stamp(e,e.kind,recordedAt,{nativeClosed:true});
+     p.state=e.kind;p.resolvedAt=recordedAt;p.resolutionCandleCloseAt=anchor+STEP;
+     if(e.kind==='CONFIRMED'){
+      p.exactOriginal=(r.confirmed??[]).some(v=>v.anchorTime===e.anchorTime&&v.time===anchor&&v.side===e.side&&v.tag===e.tag);
+      // The scheduled close is a comparison benchmark, not a real-time order or price.
+      p.leadToConfirmationCloseMs=p.resolutionCandleCloseAt-p.firstObservedAt;
+      p.lastAppearanceLeadToConfirmationCloseMs=p.resolutionCandleCloseAt-p.lastAppearedAt;
+     }
+     stamp(e,e.kind,recordedAt,{nativeClosed:true,exactOriginal:p.exactOriginal??null});
     }
    }
    closures.push({anchor,recordedAt,row,lastSnapshot:previous?.row??null,closeOnlyMarkers:[...atClose].filter(id=>!ledger.has(id))});
@@ -83,12 +93,23 @@ export function createObserver(prefix,symbol,{replay=replayFrank}={}){
   },
   report(){
    const rows=[...ledger.values()],all=[...bars,...(bar?[bar]:[])];
-   return {symbol,initialAnchor,bars:all,closedBars:closures.length,observations:observations.length,changedSnapshots:all.reduce((n,b)=>n+b.changed,0),appeared:transitions.filter(e=>e.kind==='APPEARED').length,disappeared:transitions.filter(e=>e.kind==='DISAPPEARED').length,uniqueProvisional:rows.length,notAtClose:rows.filter(p=>p.state==='NOT_AT_CLOSE').length,confirmed:rows.filter(p=>p.state==='CONFIRMED').length,invalidated:rows.filter(p=>p.state==='INVALIDATED').length,unresolved:rows.filter(p=>p.state==='UNRESOLVED'||p.state==='OPEN').length};
+   return {symbol,initialAnchor,bars:all,closedBars:closures.length,observations:observations.length,changedSnapshots:all.reduce((n,b)=>n+b.changed,0),appeared:transitions.filter(e=>e.kind==='APPEARED').length,disappeared:transitions.filter(e=>e.kind==='DISAPPEARED').length,uniqueProvisional:rows.length,notAtClose:rows.filter(p=>p.state==='NOT_AT_CLOSE').length,confirmed:rows.filter(p=>p.state==='CONFIRMED').length,invalidated:rows.filter(p=>p.state==='INVALIDATED').length,unresolved:rows.filter(p=>p.state==='UNRESOLVED'||p.state==='OPEN').length,awaitingRightBars:rows.filter(p=>p.state==='UNRESOLVED').length,openAtEnd:rows.filter(p=>p.state==='OPEN').length,exactOriginalConfirmed:rows.filter(p=>p.state==='CONFIRMED'&&p.exactOriginal===true).length,confirmedWithoutExactOriginal:rows.filter(p=>p.state==='CONFIRMED'&&p.exactOriginal!==true).length,confirmedTiming:rows.filter(p=>p.state==='CONFIRMED').map(p=>({id:p.id,anchorTime:p.anchorTime,tag:p.tag,side:p.side,appearances:p.appearances,firstObservedAt:p.firstObservedAt,lastAppearedAt:p.lastAppearedAt,resolvedAt:p.resolvedAt,resolutionCandleCloseAt:p.resolutionCandleCloseAt,leadToAnchorCloseMs:p.leadToAnchorCloseMs,lastAppearanceLeadToAnchorCloseMs:p.lastAppearanceLeadToAnchorCloseMs,leadToConfirmationCloseMs:p.leadToConfirmationCloseMs,lastAppearanceLeadToConfirmationCloseMs:p.lastAppearanceLeadToConfirmationCloseMs,exactOriginal:p.exactOriginal}))};
   }
  };
 }
-export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000)})}),Socket=globalThis.WebSocket,now=Date.now}={}){
- need(SYMBOLS.includes(symbol)&&typeof Socket==='function','FRANK_ROLL_SYMBOL');
+// A long run has explicit quality coverage, not merely a couple of samples.
+// Up to 60s may be needed for independent native closure verification.
+export function assessLongCoverage(bars,start,end,targetBars=8){
+ return Number.isSafeInteger(start)&&Number.isSafeInteger(end)&&end-start>=targetBars*STEP&&bars.length===targetBars+1&&bars.every((b,i)=>{
+  if(b.observations<2||b.firstAt==null||b.lastAt==null||b.maxGapMs>20000)return false;
+  if(i>0&&b.anchor!==bars[i-1].anchor+STEP)return false;
+  const firstDeadline=i===0?start+30000:b.anchor+70000;
+  const lastDeadline=i===targetBars?end-20000:b.anchor+STEP-20000;
+  return b.firstAt<=firstDeadline&&b.lastAt>=lastDeadline&&(i===targetBars||b.changed>=1);
+ });
+}
+export async function captureRollover(symbol,{targetBars=3,fetchPage=makeBitunixFetchPage({fetchImpl:(url,opts)=>fetch(url,{...opts,signal:AbortSignal.timeout(12000)})}),Socket=globalThis.WebSocket,now=Date.now}={}){
+ need(SYMBOLS.includes(symbol)&&typeof Socket==='function'&&[3,8].includes(targetBars),'FRANK_ROLL_SCOPE');
  const evidence={symbol,closedReads:[],frames:[],errors:[],skipped:{boundary:0,contextPending:0},heartbeats:{sent:0,received:0}};
  const policy={researchOnly:true,noTrading:true,noPromotion:true,liveSignalsChanged:false,tickTested:false,candleAnchorInferredFromEventTime:true,paidCalls:0};
  let observer,ws,opened=false,loading=false,stop=false,failed=false,heartbeat,start;
@@ -105,7 +126,7 @@ export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fe
   const context=await native(anchor-492*STEP,anchor);
   need(anchor===anchorOf(now())&&now()<anchor+STEP-60000,'FRANK_ROLL_START_RETRY');
   observer=createObserver(context.slice(12),symbol);start=now();
-  const end=anchor+3*STEP+80000;
+  const end=targetBars===8?Math.max(start+targetBars*STEP,anchor+targetBars*STEP+80000):anchor+targetBars*STEP+80000;
   let lastRetryAt=0;
   async function roll(){
    if(stop||loading||observer.anchor>=anchorOf(now())||now()<observer.anchor+STEP+6000)return;
@@ -139,7 +160,7 @@ export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fe
    ws.addEventListener('message',e=>{
     if(stop)return;
     const receivedAt=now();
-    if(evidence.frames.length>=15000){problem('FRAME_LIMIT');return}
+    if(evidence.frames.length>=(targetBars===8?30000:15000)){problem('FRAME_LIMIT');return}
     if(typeof e.data!=='string'||e.data.length>100000){problem('FRAME_FORMAT');return}
     let msg;try{msg=JSON.parse(e.data)}catch{problem('INVALID_JSON');return}
     if(msg.op==='ping'&&msg.pong!=null){evidence.heartbeats.received++;return}
@@ -167,8 +188,9 @@ export async function captureRollover(symbol,{fetchPage=makeBitunixFetchPage({fe
  const summary=observer?.report()??{symbol,closedBars:0,observations:0,bars:[]};
  const rejected=evidence.frames.filter(f=>f.rejected).length;
  const normalized=evidence.frames.filter(f=>f.normalization).length;
- const coverage=summary.bars.length>=4&&summary.bars.slice(0,3).every(b=>b.observations>=2&&b.changed>=1)&&summary.bars[3].observations>=2;
- const status=opened&&!failed&&!loading&&summary.closedBars===3&&coverage&&rejected===0?'FRANK_ROLLOVER_VERIFIED':'FRANK_ROLLOVER_INCOMPLETE';
+ const endedAt=now();
+ const coverage=targetBars===8?assessLongCoverage(summary.bars,start,endedAt,targetBars):summary.bars.length>=4&&summary.bars.slice(0,3).every(b=>b.observations>=2&&b.changed>=1)&&summary.bars[3].observations>=2;
+ const status=opened&&!failed&&!loading&&summary.closedBars===targetBars&&coverage&&rejected===0?'FRANK_ROLLOVER_VERIFIED':'FRANK_ROLLOVER_INCOMPLETE';
  if(observer)Object.assign(evidence,{observations:observer.observations,transitions:observer.transitions,ledger:[...observer.ledger.values()],closures:observer.closures});
- return {evidence,report:{...summary,status,start,endedAt:now(),opened,rejected,normalized,coverage,skipped:evidence.skipped,heartbeats:evidence.heartbeats,errors:evidence.errors,lastCloseError:evidence.lastCloseError??null,sourceSha256:sha(evidence),...policy}};
+ return {evidence,report:{...summary,status,targetBars,start,endedAt,durationMs:start==null?null:endedAt-start,opened,rejected,normalized,coverage,skipped:evidence.skipped,heartbeats:evidence.heartbeats,errors:evidence.errors,lastCloseError:evidence.lastCloseError??null,sourceSha256:sha(evidence),...policy}};
 }
