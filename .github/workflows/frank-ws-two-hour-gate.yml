@@ -1,0 +1,100 @@
+name: Frank two-hour live shadow campaign
+on:
+  push:
+    branches: ['research/frank-ws-two-hour-2026-12-19']
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - run: node --test frank-ws-rollover.test.mjs frank-ws-shadow.test.mjs frank-live-shadow.test.mjs frank-minute-shadow.test.mjs
+  live:
+    needs: unit
+    runs-on: ubuntu-latest
+    timeout-minutes: 135
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        symbol: [BTCUSDT, ETHUSDT, SOLUSDT, HYPEUSDT, 1000PEPEUSDT]
+    env:
+      FRANK_SYMBOL: ${{ matrix.symbol }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: bash scripts/prepare-research.sh
+      - name: Observe two hours, eight real candle closures and the next forming candle
+        run: |
+          node --input-type=module <<'NODE'
+          import {captureRollover} from './frank-ws-rollover.mjs';
+          import {writeFile} from 'node:fs/promises';
+          const {evidence,report}=await captureRollover(process.env.FRANK_SYMBOL,{targetBars:8});
+          await writeFile('frank-rollover-evidence.json',JSON.stringify(evidence));
+          await writeFile('frank-rollover-report.json',JSON.stringify(report));
+          console.log('CJ_FRANK_ROLLOVER '+JSON.stringify(report));
+          if(report.status!=='FRANK_ROLLOVER_VERIFIED')process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-two-hour-${{ matrix.symbol }}
+          path: |
+            frank-rollover-evidence.json
+            frank-rollover-report.json
+          if-no-files-found: warn
+          retention-days: 30
+  report:
+    needs: [unit, live]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frank-two-hour-*
+          path: frank-two-hour
+      - name: Audit five independent reports and evidence digests
+        run: |
+          node --input-type=module <<'NODE'
+          import {readFile,writeFile} from 'node:fs/promises';
+          import {createHash} from 'node:crypto';
+          const symbols=['BTCUSDT','ETHUSDT','SOLUSDT','HYPEUSDT','1000PEPEUSDT'];
+          const rows=[];
+          for(const symbol of symbols){
+           try{
+            const path='frank-two-hour/frank-two-hour-'+symbol+'/';
+            const r=JSON.parse(await readFile(path+'frank-rollover-report.json','utf8'));
+            const raw=await readFile(path+'frank-rollover-evidence.json');
+            const e=JSON.parse(raw);
+            const evidenceVerified=createHash('sha256').update(raw).digest('hex')===r.sourceSha256&&e.symbol===symbol&&r.symbol===symbol;
+            const verified=evidenceVerified&&r.status==='FRANK_ROLLOVER_VERIFIED'&&r.targetBars===8&&r.closedBars===8&&r.durationMs>=7200000&&r.rejected===0&&r.coverage===true;
+            rows.push({...r,evidenceVerified,verified});
+           }catch(error){rows.push({symbol,verified:false,error:String(error.message).slice(0,200)});}
+          }
+          const sum=k=>rows.reduce((n,r)=>n+(r[k]??0),0);
+          const summary={verified:rows.filter(r=>r.verified).length,target:5,closedBars:sum('closedBars'),observations:sum('observations'),changedSnapshots:sum('changedSnapshots'),appeared:sum('appeared'),disappeared:sum('disappeared'),uniqueProvisional:sum('uniqueProvisional'),notAtClose:sum('notAtClose'),confirmed:sum('confirmed'),exactOriginalConfirmed:sum('exactOriginalConfirmed'),confirmedWithoutExactOriginal:sum('confirmedWithoutExactOriginal'),invalidated:sum('invalidated'),unresolved:sum('unresolved'),awaitingRightBars:sum('awaitingRightBars'),openAtEnd:sum('openAtEnd'),normalized:sum('normalized'),rejected:sum('rejected'),confirmedTiming:rows.flatMap(r=>(r.confirmedTiming??[]).map(t=>({symbol:r.symbol,...t}))),rows,researchOnly:true,tickTested:false,noTrading:true,liveSignalsChanged:false};
+          await writeFile('frank-two-hour-summary.json',JSON.stringify(summary,null,2));
+          console.log('CJ_FRANK_TWO_HOUR_SUMMARY '+JSON.stringify({...summary,rows:rows.map(({bars,confirmedTiming,...r})=>r)}));
+          if(summary.verified!==5)process.exitCode=1;
+          NODE
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frank-campaign-summary
+          path: frank-two-hour-summary.json
+          if-no-files-found: warn
+          retention-days: 30
