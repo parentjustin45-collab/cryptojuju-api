@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createObserver,parseMarket,STEP,SYMBOLS} from './frank-ws-rollover.mjs';
 const now=1797375600000;
 const row=(time,close=100,high=102,low=98,volume=10)=>({time,open:100,high,low,close,volume});
@@ -59,4 +60,51 @@ test('real Frank replay runs without substituting the indicator',()=>{
  o.observe(p(now,10000,101,10),now+10001);
  o.close(row(now,101,103,97,13),now+STEP+7000);
  assert.equal(o.report().observations,1);assert.equal(o.report().closedBars,1);
+});
+
+const sourceFixture=JSON.parse(readFileSync(new URL('./fixtures/frank-ws-rejected-155.json',import.meta.url),'utf8'));
+for(const evidence of sourceFixture.evidence){
+ test('archived real '+evidence.symbol+' rejects: previous close proves open-only envelope',()=>{
+  let total=0;
+  for(const group of evidence.groups){
+   let previousDerived=null;
+   for(const [ts,receivedAt,o,h,l,c,b,q] of group.frames){
+    const msg={ch:'market_kline_15min',symbol:group.symbol,ts,data:{o,h,l,c,b,q}},raw=JSON.stringify(msg);
+    assert.throws(()=>parseMarket(msg,receivedAt,group.symbol),/FRANK_WS_OHLC/);
+    const result=parseMarket(msg,receivedAt,group.symbol,group.previous);
+    assert.equal(result.row.time,group.anchor);
+    assert.equal(result.row.open,group.previous.close);
+    assert.equal(result.row.low,Number(o));assert.equal(result.row.high,Number(h));
+    assert.equal(result.row.close,Number(c));assert.equal(result.row.volume,Number(b));
+    assert.equal(result.normalization.reason,'PREVIOUS_CLOSE_CONFIRMS_OPEN_OUTSIDE_EXCHANGE_HL');
+    assert.equal(result.normalization.original.low,Number(l));
+    assert.equal(result.normalization.derived.low,Number(o));
+    assert.equal(JSON.stringify(msg),raw);
+    if(previousDerived){
+     assert.ok(result.row.high>=previousDerived.high);
+     assert.ok(result.row.low<=previousDerived.low);
+     assert.ok(result.row.volume>=previousDerived.volume);
+    }
+    previousDerived=result.row;total++;
+   }
+  }
+  assert.equal(total,evidence.symbol==='ETHUSDT'?18:137);
+ });
+}
+test('no repair for unknown prior close, close outside range, stale time, invalid basic OHLC or nonconsecutive prior',()=>{
+ const prev=row(now-STEP,100),base={ch:'market_kline_15min',symbol:'ETHUSDT',ts:now+10000,data:{o:'100',h:'103',l:'101',c:'102',b:'10'}};
+ const parse=(m,p=prev,at=now+10001)=>parseMarket(m,at,'ETHUSDT',p);
+ assert.equal(parse(base).row.low,100);
+ const high={...base,data:{...base.data,h:'99',l:'97',c:'98'}};
+ assert.equal(parse(high).row.high,100);
+ assert.throws(()=>parse(base,{...prev,close:99.9999999}),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse(base,{...prev,time:now-2*STEP}),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse(base,null),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse({...base,data:{...base.data,c:'104'}}),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse({...base,data:{...base.data,b:'-1'}}),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse({...base,data:{...base.data,l:'104'}}),/FRANK_WS_OHLC/);
+ assert.throws(()=>parse(base,prev,now+17000),/FRANK_WS_TIME_SCOPE/);
+ assert.throws(()=>parse({...base,data:{...base.data,b:''}}),/FRANK_WS_PAYLOAD/);
+ const good={...base,data:{...base.data,l:'99'}};
+ assert.equal(parse(good).normalization,undefined);
 });
