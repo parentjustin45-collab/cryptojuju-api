@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createObserver,parseMarket,STEP,SYMBOLS} from './frank-ws-rollover.mjs';
+import {createObserver,parseMarket,STEP,SYMBOLS,assessLongCoverage} from './frank-ws-rollover.mjs';
 const now=1797375600000;
 const row=(time,close=100,high=102,low=98,volume=10)=>({time,open:100,high,low,close,volume});
 const prefix=Array.from({length:480},(_,i)=>row(now-(480-i)*STEP));
@@ -107,4 +107,41 @@ test('no repair for unknown prior close, close outside range, stale time, invali
  assert.throws(()=>parse({...base,data:{...base.data,b:''}}),/FRANK_WS_PAYLOAD/);
  const good={...base,data:{...base.data,l:'99'}};
  assert.equal(parse(good).normalization,undefined);
+});
+
+test('lead times are measured from real observed appearances, original parity and exact confirmation candle',()=>{
+ const replay=bars=>{
+  const b=bars.at(-1),t=b.time;
+  const events=[],confirmed=[];
+  if(t===now&&b.close>100)events.push(event(now,'live'));
+  if(t===now+2*STEP){
+   events.push(event(now,'live','CONFIRMED',t));
+   confirmed.push({anchorTime:now,time:t,side:'long',tag:'R+'});
+  }
+  return {events,confirmed};
+ };
+ const o=createObserver(prefix,'BTCUSDT',{replay});
+ o.observe(p(now,10000,101,10),now+10001);
+ o.observe(p(now,11000,99,11),now+11001);
+ o.observe(p(now,12000,101,12),now+12001);
+ o.close(row(now,101,103,97,13),now+STEP+7000);
+ o.close(row(now+STEP,101,103,97,13),now+2*STEP+7000);
+ o.close(row(now+2*STEP,101,103,97,13),now+3*STEP+7000);
+ const report=o.report(),timing=report.confirmedTiming[0];
+ assert.equal(report.confirmed,1);assert.equal(report.exactOriginalConfirmed,1);assert.equal(report.confirmedWithoutExactOriginal,0);
+ assert.equal(timing.appearances,2);assert.equal(timing.resolvedAt,now+3*STEP+7000);
+ assert.equal(timing.leadToAnchorCloseMs,STEP-10001);
+ assert.equal(timing.leadToConfirmationCloseMs,3*STEP-10001);
+ assert.equal(timing.lastAppearanceLeadToConfirmationCloseMs,3*STEP-12001);
+ assert.equal(report.bars[0].maxGapMs,1000);
+});
+test('long-run coverage requires eight completed bars, next forming bar, full time and no unexplained data gaps',()=>{
+ const start=now+80000,end=start+8*STEP;
+ const bars=Array.from({length:9},(_,i)=>({anchor:now+i*STEP,observations:400,changed:399,maxGapMs:2500,firstAt:now+i*STEP+(i===0?80001:8000),lastAt:i===8?end-1000:now+(i+1)*STEP-6000}));
+ assert.equal(assessLongCoverage(bars,start,end),true);
+ assert.equal(assessLongCoverage(bars,start,end-1),false);
+ assert.equal(assessLongCoverage(bars.slice(0,8),start,end),false);
+ for(const patch of [{maxGapMs:21000},{firstAt:now+STEP+71000},{lastAt:now+2*STEP-21000},{observations:1},{changed:0}]){
+  assert.equal(assessLongCoverage(bars.map((b,i)=>i===1?{...b,...patch}:b),start,end),false);
+ }
 });
